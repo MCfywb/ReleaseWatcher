@@ -1,0 +1,197 @@
+# RUNBOOK.md — 操作与验证手册
+
+**用途**：执行构建、校验、打包、联调前读对应条目，照做并核对验证项。
+
+**当前有效性说明（重要）**
+
+- 整理日期：2026-12-06。
+- 除 R-00 外，**本节所有命令均未在本仓库执行过**（尚无可构建的解决方案）。命令形式来自 `source/feasibility-analysis.md` 第六十、七十三、七十四节与 `source/development-plan-ui.md` 第四十六、五十九节，属于**计划**，不是已验证事实。
+- 文档中的步骤**不构成执行授权**。涉及安装 SDK/软件包、创建虚拟环境、启动后台进程的操作，先取得用户同意。
+- 任何"已通过"结论必须附当次命令输出；旧输出不作为当前证据。
+
+---
+
+## R-00 环境检查（已执行，可复现）
+
+**前置**：无。
+
+```powershell
+dotnet --list-sdks
+git -C D:\code\ReleaseWatcher status --short
+```
+
+**验证**：`--list-sdks` 输出包含可构建 `net11.0-windows` 的 SDK。
+
+**已知结果（2026-12-06）**：`11.0.100` —— 与 .NET 11 基线一致，环境前置条件满足。构建本身仍未执行，见 R-01。
+
+---
+
+## R-01 构建解决方案
+
+**前置**：`ReleaseWatcher.slnx` 与四个项目存在；TFM 已确认。
+
+```powershell
+dotnet build D:\code\ReleaseWatcher\ReleaseWatcher.slnx -c Debug
+```
+
+**验证**：
+
+- 退出码 0，输出 `Build succeeded`，且每个项目的目标框架与 `MAP.md` 第五节一致。
+- 警告按项目记录；不得以 `-warnaserror` 掩盖。
+- 若报 `NETSDK1045`（SDK 不支持目标框架）→ 转 R-00 处理，不要擅自改 TFM 降级。
+
+**状态**：未执行（无解决方案文件）。
+
+---
+
+## R-02 单元测试
+
+**前置**：R-01 通过；`tests/` 已有测试项目。
+
+```powershell
+dotnet test D:\code\ReleaseWatcher\ReleaseWatcher.slnx -c Debug
+```
+
+**验证**：输出 `Passed!` 与用例数；失败用例必须列出名称与断言差异。重点覆盖（`source/development-plan-ui.md` 第四十八节）：`VersionComparer`、`AssetRuleEngine`、`AssetScore`、`StateMachine`、`Baseline`、`Scheduler`、`Download Recovery`。
+
+**状态**：未执行（无测试项目）。
+
+---
+
+## R-03 生成 / 更新语言目录（i18n）
+
+**前置**：Generator 已构建；主程序源码存在中文字符串字面量。**会写入** `localization/*.toml`。
+
+```powershell
+# 路径按实际工作空间调整
+LocalizationGenerator.exe scan --source-root "D:\code\ReleaseWatcher" --output-root "D:\code\ReleaseWatcher\localization"
+# 或合并流程
+LocalizationGenerator.exe build --source-root "D:\code\ReleaseWatcher" --output-root "D:\code\ReleaseWatcher\localization"
+```
+
+**验证**：
+
+- 已有翻译**未被覆盖**（抽查 `"设置" = "Settings"` 仍为原值）。
+- 新增串以 `# LOC:TODO` + 空值写入非源语言文件。
+- 源码中已消失的串进入 `[obsolete]` 区，而非被删除。
+- `git diff localization/` 只包含新增/obsolete 变动。
+
+**状态**：未执行（Generator 不存在）。
+
+---
+
+## R-04 语言目录校验（发布门禁）
+
+**前置**：R-03 已跑过。
+
+```powershell
+LocalizationGenerator.exe validate
+```
+
+**验证**：正式发布要求 `Missing = 0`、`Invalid TOML = 0`；`Obsolete` 仅告警。未达标的处理：补翻译或确认该串确已废弃，不允许直接放行。
+
+**状态**：未执行。
+
+---
+
+## R-05 本地运行与调试
+
+**前置**：R-01 通过。
+
+```powershell
+dotnet run --project D:\code\ReleaseWatcher\src\ReleaseWatcher.App
+```
+
+**验证**：主窗口按 `source/development-plan-ui.md` 第四节布局呈现（Sidebar 220–250、Toolbar 56–64、Content padding 28–32/24–32）；语言切换后 UI 自动刷新且不重启。
+
+**收尾（强制）**：调试结束必须关闭进程，不遗留后台 WPF 进程或 aria2c 进程。
+
+```powershell
+Get-Process ReleaseWatcher, aria2c -ErrorAction SilentlyContinue | Stop-Process -Force
+```
+
+**状态**：未执行。
+
+---
+
+## R-06 发布构建
+
+**前置**：R-02、R-04 通过。
+
+```powershell
+dotnet publish D:\code\ReleaseWatcher\src\ReleaseWatcher.App -c Release -r win-x64 --self-contained true -o D:\code\ReleaseWatcher\build\publish
+```
+
+**验证**：`publish` 目录含 `ReleaseWatcher.exe`、`Languages\*.toml`（发布时从 `localization/` 复制）、运行所需依赖；**不含** aria2c。
+
+**状态**：未执行。
+
+---
+
+## R-07 打包 Installer / Portable
+
+**前置**：R-06 产物存在；Inno Setup 脚本就绪。
+
+1. Inno Setup 编译脚本 → `ReleaseWatcher-v<version>-win-x64-Setup.exe`
+2. 压缩发布目录 → `ReleaseWatcher-v<version>-win-x64-Portable.zip`
+3. 计算摘要：
+
+```powershell
+Get-FileHash .\ReleaseWatcher-v<version>-win-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\ReleaseWatcher-v<version>-win-x64-Portable.zip -Algorithm SHA256
+```
+
+**验证**（两种形态分别核对；具体路径一律以 `MAP.md` 第三节映射表为准，本表只列检查点，避免两处各写一套路径）：
+
+| 检查点 | 安装版 | Portable |
+|---|---|---|
+| 程序落地位置 | 与 MAP 一致 | 与 MAP 一致 |
+| 首次运行生成数据文件 | 在 **DataDirectory**（非程序目录） | 在 EXE 同级目录 |
+| `Languages\` 可读 | 是 | 是 |
+| 下载文件目录 | Known Folder Downloads | 同左 |
+| 安装包/压缩包内无 aria2 | 是 | 是 |
+
+**状态**：未执行；Inno 脚本与签名均不存在。
+
+---
+
+## R-08 aria2 引擎验证（External / Managed）
+
+**前置**：用户已提供 `aria2c.exe` 路径，或已执行"从 GitHub 下载 aria2"。
+
+```powershell
+& "D:\Tools\aria2\aria2c.exe" --version
+```
+
+**验证**（对应 `source/feasibility-analysis.md` 第十六、十九、二十节）：
+
+- 版本号可读出；进程可正常退出（不常驻）。
+- 程序启动 aria2 时使用 `--enable-rpc=true --rpc-listen-all=false --rpc-listen-port=<随机> --rpc-secret=<随机>`，RPC 仅绑 `127.0.0.1`。
+- RPC ping 成功（`aria2.getVersion` 返回版本）。
+- 端口冲突时能换端口重试，不固定 6800。
+
+**状态**：未执行（无 aria2 配置，无 RPC 客户端代码）。
+
+---
+
+## R-09 网络与代理连通性验证
+
+**前置**：代理配置界面可读写；`IProxyResolver` 已实现。
+
+**逐项验证**（`source/development-plan-ui.md` 第五十七节）：
+
+- `github.com` 页面与 `/releases/latest` 重定向可达。
+- `api.github.com`（REST 模式）可达，`If-None-Match` 生效返回 304。
+- `release-assets.githubusercontent.com` 临时下载地址可达。
+- 系统代理开关与"应用到 aria2"开关分别生效，四种组合行为符合 `source/feasibility-analysis.md` 第二十六节。
+- PAC/WPAD 场景下，按**实际临时 URL** 解析代理结果，而非固定代理地址。
+
+**状态**：未执行。
+
+---
+
+## 维护约定
+
+- 命令或前置条件变化时更新对应条目；失败的处理方法写在条目内，不新建平行文档。
+- 每条目的"状态"字段必须如实：`未执行` / `已执行（日期 + 结果摘要）`。
+- 不把一次成功的本地输出固化为"该命令总是可用"。

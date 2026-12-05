@@ -1,0 +1,123 @@
+# MAP.md — 目录、版本、配置与运行路径映射
+
+**用途**：定位"某样东西应该在哪、运行时在哪落地"。目录结构的**权威图示**在 `source/feasibility-analysis.md` 第二十八、五十七、五十八、七十七节；本文件只记录必要关系与**实际核对结果**。
+
+- 核验日期：2026-12-06（范围：本仓库实际目录；运行期路径均为**规划**，未安装验证）
+
+---
+
+## 一、实际目录（当前，已核验）
+
+```text
+D:/code/ReleaseWatcher/
+├── .git/
+├── AGENTS.md
+├── PROJECT_INDEX.md
+├── docs/
+│   └── context/
+│       ├── NOW.md
+│       ├── MAP.md
+│       ├── RUNBOOK.md
+│       ├── DECISIONS.md
+│       ├── RISKS.md
+│       └── source/
+│           ├── feasibility-analysis.md
+│           └── development-plan-ui.md
+└── history/
+    └── README.md
+```
+
+**不存在**：`ReleaseWatcher.slnx`、`src/`、`localization/`、`tests/`、`build/`。任何文档不得假设它们已存在。
+
+---
+
+## 二、目标目录（规划，未创建）
+
+```text
+ReleaseWatcher/                 ← 工作空间 1（本仓库）
+├── ReleaseWatcher.slnx
+├── src/
+│   ├── ReleaseWatcher.App/            WPF 表现层（Views/ViewModels/Controls/Tray/Windows/Resources）
+│   ├── ReleaseWatcher.Domain/         实体、枚举、规则、值对象（无外部依赖）
+│   ├── ReleaseWatcher.Application/    用例、服务、命令、查询、抽象接口
+│   └── ReleaseWatcher.Infrastructure/ GitHub / Proxy / Aria2 / Persistence / Windows / Localization 实现
+├── localization/                       zh-CN.toml / en-US.toml / ja-JP.toml（Generator 输出）
+├── tests/
+└── build/
+```
+
+```text
+ReleaseWatcher.LocalizationGenerator/   ← 工作空间 2（独立仓库/目录，当前不存在）
+├── ReleaseWatcher.LocalizationGenerator.slnx
+├── src/ReleaseWatcher.LocalizationGenerator/   Scanning / Catalogue / Toml / Reports
+└── tests/
+```
+
+### 工作空间边界（不可违反）
+
+```text
+Generator --(扫描 src/, 只读)--> ReleaseWatcher 源码
+Generator --(写入)--> ReleaseWatcher/localization/*.toml
+localization/*.toml --(发布时复制)--> 程序目录 /Languages/*.toml
+ReleaseWatcher.exe --(运行时读取)--> /Languages/*.toml
+```
+
+- `ReleaseWatcher` **不得** `ProjectReference` 到 Generator，也不得引入 Roslyn / TOML 解析 / 代码扫描依赖。
+- Generator 通过 `--source-root` / `--output-root` 参数工作，不修改源码，只写 `localization/`。
+- 待核实：Generator 目录与主仓库的相对位置（源文档示例为同级目录），以及是否作为独立 git 仓库。
+
+---
+
+## 三、运行期路径映射（规划；来源：第二十五、五十三、五十四、六十七至七十二节）
+
+| 类别 | 安装版（Installer） | Portable |
+|---|---|---|
+| 程序目录 | `%LocalAppData%\Programs\ReleaseWatcher\` | `<PortableDirectory>\` |
+| 语言文件 | `…\Programs\ReleaseWatcher\Languages\` | `<PortableDirectory>\Languages\` |
+| 配置文件 | `%LocalAppData%\ReleaseWatcher\config.json` | `<PortableDirectory>\config.json` |
+| 数据库 | `%LocalAppData%\ReleaseWatcher\app.db` | `<PortableDirectory>\app.db` |
+| 日志 | `%LocalAppData%\ReleaseWatcher\logs\` | `<PortableDirectory>\logs\` |
+| 缓存 | `%LocalAppData%\ReleaseWatcher\cache\` | `<PortableDirectory>\cache\`（规划推定，源文档 Portable 段未列 cache） |
+| aria2 运行时 | `%LocalAppData%\ReleaseWatcher\runtime\aria2\` | `<PortableDirectory>\runtime\aria2\` |
+| 下载文件 | Windows `Downloads` Known Folder（用户可改） | 同左 |
+
+要点：
+
+- **程序目录与数据目录必须分离**（安装版尤其如此）；Portable 形态下两者重合于 EXE 同级目录。
+- 下载目录与数据目录**必须分离**，安装包不堆在程序目录。
+- 下载目录用 Windows Known Folder API 获取，**禁止硬编码** `C:\Users\<User>\Downloads`。
+- 统一由 `IAppPaths` 暴露：`AppDirectory / DataDirectory / ConfigFile / DatabaseFile / LogDirectory / CacheDirectory / RuntimeDirectory / LanguageDirectory / DownloadDirectory`。任何组件不得自行拼路径。
+
+---
+
+## 四、版本口径（规划）
+
+| 版本 | 载体 | 说明 |
+|---|---|---|
+| 程序版本 | 程序集/安装包 | 发布产物命名 `ReleaseWatcher-v1.0.0-win-x64-Setup.exe`、`ReleaseWatcher-v1.0.0-win-x64-Portable.zip` |
+| 语言包版本 | 每个 TOML 的 `[meta] version` | 与程序版本**独立**演进 |
+| 源语言 | TOML `[meta] source_culture = "zh-CN"` | 固定 |
+| 远程语言包 | `language-manifest.toml`（`[locales.<culture>] version / file`） | Phase 9 之后，属延后项 |
+
+---
+
+## 五、构建与部署配置（规划）
+
+| 项 | 值 | 来源 |
+|---|---|---|
+| 目标框架 | `net11.0-windows`（App）；Generator 同基线或按建项时确认 | DECISIONS D-01（2026-12-06 由 .NET 10 升级） |
+| 平台 | `win-x64`（ARM64 延后） | 第六十、六十七节 |
+| 部署方式 | Self-contained | 第六十七、七十六节 |
+| 安装包 | Inno Setup | 第六十七节 |
+| 便携包 | ZIP | 第六十八节 |
+| 配置文件 | `config.json`（分节：appearance / language / monitoring / download / aria2 / network） | UI 文档第三十九节 |
+| 数据库 | SQLite，表：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | UI 文档第三十八节 |
+| 密钥 | GitHub Token **不入** `config.json`，走 Windows 安全存储 | 第六、三十九节 |
+
+§ 已核验（2026-12-06）：本机 `dotnet --list-sdks` 为 `11.0.100 [C:\Program Files\dotnet\sdk]`，**与 .NET 11 基线一致**。实际构建尚未执行，`net11.0-windows` 可编译性待 `RUNBOOK.md` R-01 验证。
+
+---
+
+## 六、映射变更时
+
+目录、路径、TFM、打包方式、语言文件落点发生变化时，更新本文件对应行，并在 `history/README.md` 追加一条归档记录（迁移原因）。不要在 `DECISIONS.md` 与 `RUNBOOK.md` 重复维护同一张映射表。
