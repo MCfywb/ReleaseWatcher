@@ -18,7 +18,7 @@ Windows 原生 GitHub Release 监控 / 管理 / 下载工具。用户添加 GitH
 
 当前阶段：**文档奠基完成，工程代码尚未开始**（见 `docs/context/NOW.md`）。
 
-> 路径简写：下表中 `source/…` 均指 `docs/context/source/…`（相对项目根）。
+> 路径简写：下表中 `source/…` 均指 `docs/context/source/…`（相对项目根）；`X.md` 这类不带目录的文件名指 `docs/context/X.md`。
 
 ---
 
@@ -43,6 +43,7 @@ Windows 原生 GitHub Release 监控 / 管理 / 下载工具。用户添加 GitH
 | 做 i18n 运行时（LanguageService、Markup Extension） | `source/feasibility-analysis.md` 第二十九至五十六节 | `source/development-plan-ui.md` 第四十一、四十二节 |
 | 做 Localization Generator（扫描/合并/obsolete/校验） | `source/feasibility-analysis.md` 第五十七、六十至六十四节 | `source/development-plan-ui.md` 第四十三至四十六节 |
 | 排开发顺序 / 判断 MVP 边界 | `source/feasibility-analysis.md` 第八十一节 | `source/development-plan-ui.md` 第五十至六十、六十六、六十七节 |
+| 准备开工、确认本次施工范围与顺序 | `docs/plan/2026-12-06-ui-and-architecture.md` | 该文件第 2 节决策清单、第 7 节冲突登记 |
 | 查历史决定与归档材料 | `history/README.md` | 对应归档文件 |
 
 ---
@@ -61,6 +62,7 @@ Windows 原生 GitHub Release 监控 / 管理 / 下载工具。用户添加 GitH
 | `docs/context/source/README.md` | 冻结输入的权威范围与使用规则 | 已建立 |
 | `docs/context/source/feasibility-analysis.md` | 需求与架构冻结输入 | 已迁入（只读） |
 | `docs/context/source/development-plan-ui.md` | UI 与开发计划冻结输入 | 已迁入（只读） |
+| `docs/plan/2026-12-06-ui-and-architecture.md` | Phase 0–1 分层计划（待确认） | 已成文 |
 | `history/README.md` | 历史归档索引 | 已建立 |
 | `src/`、`localization/`、`tests/`、`build/` | 代码与构建 | **未创建**（规划见 `MAP.md`） |
 

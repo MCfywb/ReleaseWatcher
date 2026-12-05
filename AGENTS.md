@@ -64,6 +64,7 @@ Windows 原生 GitHub Release 监控、Release 管理与下载工具：WPF + .NE
 | `docs/context/DECISIONS.md` | 已确认决策、理由、范围、来源 | 涉及相关选择时 | 决策确认或被替代时 |
 | `docs/context/RISKS.md` | 有证据的问题、风险、验证缺口、保护措施 | 任务涉及对应风险时 | 证据或状态变化时 |
 | `history/README.md` | 有价值历史记录的索引 | 需要追溯时先搜索再读 | 发生必要归档时 |
+| `docs/plan/*.md` | 阶段性施工计划（提案、排序、验收） | 开工或换阶段时 | 计划被采纳或替代时（采纳后归档到 `history/`） |
 | `docs/context/source/*.md` | 需求与设计的**冻结输入** | 核对需求细节时 | **不修改**；变更须重新确认后另存新版本 |
 
 - 不重复建档，不为等价职责新建文件，不强制改名。

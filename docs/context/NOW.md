@@ -1,6 +1,6 @@
 # NOW.md — 当前状态
 
-- 更新时间：2026-12-06（含当日第二轮更新：目标框架升级、提交/推送约定）
+- 更新时间：2026-12-06（第三轮：产出 Phase 0–1 分层计划，待确认）
 - 更新人：AI 协作会话
 - 核验范围：仓库内容、git 状态、本机 .NET SDK 列表。**未核验**：任何代码可编译性（尚无代码）。
 
@@ -11,6 +11,10 @@
 **已完成（第一轮）**：在空仓库中建立文档层，使后续 AI 能按需取上下文、写对位置、可靠接续。
 
 **已完成（第二轮）**：技术基线由 .NET 10 升级为 **.NET 11**（`DECISIONS.md` D-01）；确立提交约定（每次改动自动 commit，**不自动 push**，push 经本地代理 `127.0.0.1:7897`）。
+
+**已完成（第三轮）**：产出 `docs/plan/2026-12-06-ui-and-architecture.md`（目标与范围 / 架构调整 / 设计规范 / 实现要点 / 验证清单），确立文案极简原则 D-44；与冻结规格的 11 处冲突已逐条登记。
+
+**当前状态：等待 3 项确认**（计划第 8 节）——取消概览页、Dapper 装包、Generator 推迟。确认后即可执行 Phase 0。
 
 **下一目标**：Phase 0「工程初始化」——建立 `ReleaseWatcher.slnx`，四个项目骨架（App / Domain / Application / Infrastructure）以 `net11.0-windows` 为目标，打通 DI、Logging、Configuration、SQLite、Path Provider、Theme。依据：`source/development-plan-ui.md` 第五十节、`source/feasibility-analysis.md` 第八十一节。
 
@@ -40,11 +44,12 @@
 
 ## 四、下一步（按序）
 
-1. 创建 `ReleaseWatcher.slnx` + 四个项目骨架：WPF App 目标 `net11.0-windows`，类库同基线；接入 `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm`、`Microsoft.Extensions.Logging`。首次构建后如实记录 `RUNBOOK.md` R-01 结果（含实际 TFM 输出）。
-2. 实现 `IAppPaths`（安装版/Portable 双形态路径解析）与 `config.json` 读写；同步核对 `MAP.md` 路径映射是否与实际一致。
-3. Phase 1：Design System（`ThemeBrushes.xaml`、字体层级、8px 间距、基础控件）+ 四个页面静态 UI。
-4. Phase 2：另建独立工作空间 `ReleaseWatcher.LocalizationGenerator`（不与主解决方案互相引用），实现中文串扫描 → TOML → en-US → 运行时切换。
-5. 每次改动完成后 commit；push 等明确指令，经 `127.0.0.1:7897` 代理执行。
+0. 取得计划第 8 节 3 项确认；A-3 涉及 NuGet 装包，装包前再确认一次。
+1. Phase 0 骨架：`ReleaseWatcher.slnx` + 4 项目（App 为 `net11.0-windows`）+ Host/DI + `Theme.xaml` token + `IAppPaths` + `config.json`；首次构建并记录实际 TFM（`RUNBOOK.md` R-01）。
+2. Phase 1-a~d：Shell → 检测列表三栏 → 详情/Assets → 下载/设置，全部用假数据；每步一个 commit。
+3. 三态巡检 + 文案审计（按计划第 6.3 节），截图存 `build/ui-snapshots/`。
+4. 你验收后再决定是否进入 Phase 2（SQLite + Repository CRUD）。
+5. 全程 commit 自动、push 等你指令（`AGENTS.md` 第九节）。
 
 ---
 
