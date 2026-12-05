@@ -3,17 +3,20 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ReleaseWatcher.App.Data;
 using ReleaseWatcher.App.Shell;
 using ReleaseWatcher.App.Themes;
+using ReleaseWatcher.App.ViewModels;
 using ReleaseWatcher.Application.Abstractions;
 using ReleaseWatcher.Infrastructure.Configuration;
 using ReleaseWatcher.Infrastructure.Paths;
+using ReleaseWatcher.Infrastructure.Windows;
 
 namespace ReleaseWatcher.App;
 
 /// <summary>
 /// 组合根：建 Host、注册服务、解析外壳窗口。
-/// 具体实现只在注册处出现一次，View/ViewModel 一律构造注入。
+/// 具体实现的替换点只在这里出现（如 IWatchListSource）。
 /// 基类必须写全限定名：命名空间成员 ReleaseWatcher.Application 优先于任何 using 别名。
 /// </summary>
 public partial class App : System.Windows.Application
@@ -32,7 +35,17 @@ public partial class App : System.Windows.Application
 
         builder.Services.AddSingleton<IAppPaths>(paths);
         builder.Services.AddSingleton<IConfigStore, JsonConfigStore>();
+        builder.Services.AddSingleton<ISystemTheme, SystemThemeProbe>();
         builder.Services.AddSingleton<ThemeManager>();
+
+        // Phase 1：内存假数据。Phase 2 换 SQLite 实现，只改这一行。
+        builder.Services.AddSingleton<IWatchListSource, InMemoryWatchListSource>();
+
+        builder.Services.AddSingleton<OverviewPageViewModel>();
+        builder.Services.AddSingleton<WatchListPageViewModel>();
+        builder.Services.AddSingleton<DownloadsPageViewModel>();
+        builder.Services.AddSingleton<SettingsPageViewModel>();
+        builder.Services.AddSingleton<ShellViewModel>();
         builder.Services.AddSingleton<ShellWindow>();
 
         _host = builder.Build();

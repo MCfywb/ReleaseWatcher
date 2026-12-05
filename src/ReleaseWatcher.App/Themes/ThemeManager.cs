@@ -1,5 +1,6 @@
 using System.Windows;
 using Microsoft.Extensions.Logging;
+using ReleaseWatcher.Application.Abstractions;
 
 namespace ReleaseWatcher.App.Themes;
 
@@ -8,25 +9,38 @@ namespace ReleaseWatcher.App.Themes;
 /// 控件必须用 DynamicResource 引用画刷，切换才会即时生效。
 /// WPF 不支持 ThemeDictionaries，因此采用双字典替换方案。
 /// </summary>
-public sealed class ThemeManager(ILogger<ThemeManager> logger)
+public sealed class ThemeManager(ISystemTheme systemTheme, ILogger<ThemeManager> logger)
 {
     private const string LightSource = "Themes/Theme.Light.xaml";
     private const string DarkSource = "Themes/Theme.Dark.xaml";
 
     /// <summary>
-    /// theme 取值：Light / Dark / System。
-    /// System 暂按浅色处理，系统主题探测在 Phase 1 接入。
+    /// theme 取值：Light / Dark / System。未知值按 System 处理并记录。
     /// </summary>
     public void Apply(string theme)
     {
-        var useDark = string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase);
+        bool useDark;
 
-        if (!useDark && !string.Equals(theme, "Light", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase))
         {
-            logger.LogInformation("外观设置为 {Theme}，系统主题跟随尚未实现，本次使用浅色。", theme);
+            useDark = true;
+        }
+        else if (string.Equals(theme, "Light", StringComparison.OrdinalIgnoreCase))
+        {
+            useDark = false;
+        }
+        else
+        {
+            if (!string.Equals(theme, "System", StringComparison.OrdinalIgnoreCase))
+            {
+                logger.LogWarning("未知外观设置 {Theme}，按跟随系统处理。", theme);
+            }
+
+            useDark = systemTheme.IsDarkModeEnabled();
         }
 
         Swap(useDark ? DarkSource : LightSource);
+        logger.LogInformation("外观已应用：{Theme}（深色={UseDark}）。", theme, useDark);
     }
 
     private static void Swap(string source)

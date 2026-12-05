@@ -22,19 +22,25 @@ D:/code/ReleaseWatcher/
 ├── history/README.md
 └── src/
     ├── ReleaseWatcher.App/            net11.0-windows · WPF
-    │   ├── App.xaml(.cs)              组合根：Host + DI + 主题 + 窗口
-    │   ├── Shell/ShellWindow.xaml(.cs) 外壳窗口（Phase 1 挂载导航）
+    │   ├── App.xaml(.cs)              组合根：Host + DI + 主题 + 窗口；页面 DataTemplate 路由
+    │   ├── Shell/ShellWindow.xaml(.cs) 侧栏（4 项）+ 内容区
+    │   ├── Views/                     OverviewView / WatchListView / DownloadsView / SettingsView
+    │   ├── ViewModels/                ShellViewModel + 4 个 PageViewModel（每页一个）
+    │   ├── Data/InMemoryWatchListSource.cs  Phase 1 假数据源（替换点）
     │   └── Themes/                    Theme.xaml（与主题无关 token）
-    │                                  Theme.Light.xaml / Theme.Dark.xaml（画刷）
+    │                                  Theme.Light.xaml / Theme.Dark.xaml（12 个画刷）
+    │                                  Controls.xaml（列表/按钮/开关/进度条样式）
     │                                  ThemeManager.cs（双字典切换）
     ├── ReleaseWatcher.Domain/         net11.0 · 空（Phase 2 起放实体）
     ├── ReleaseWatcher.Application/    net11.0
-    │   ├── Abstractions/{IAppPaths,IConfigStore}.cs
-    │   └── Configuration/AppConfig.cs
+    │   ├── Abstractions/              IAppPaths、IConfigStore、ISystemTheme、IWatchListSource
+    │   ├── Configuration/AppConfig.cs
+    │   └── Models/WatchListModels.cs  RepositorySummary / ReleaseSummary / AssetSummary / ReleaseDetail
     └── ReleaseWatcher.Infrastructure/ net11.0-windows
         ├── Configuration/JsonConfigStore.cs
         ├── Paths/AppPathProvider.cs
-        └── Windows/KnownFolders.cs    SHGetKnownFolderPath 取 Downloads
+        └── Windows/                   KnownFolders.cs（Downloads Known Folder）
+                                       SystemThemeProbe.cs（注册表深浅色）
 ```
 
 **不存在**：`localization/`、`tests/`、`build/`。Phase 0 之后仍无数据库、无 GitHub、无 aria2 代码。

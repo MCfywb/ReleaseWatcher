@@ -1,14 +1,16 @@
 using System.Windows;
+using ReleaseWatcher.App.ViewModels;
 
 namespace ReleaseWatcher.App.Shell;
 
 /// <summary>
-/// 应用外壳窗口。内容路由在 Phase 1 接入。
+/// 应用外壳：侧栏 + 内容区。数据上下文由组合根注入。
 /// </summary>
 public partial class ShellWindow : Window
 {
-    public ShellWindow()
+    public ShellWindow(ShellViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
     }
 }

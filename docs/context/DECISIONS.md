@@ -14,6 +14,7 @@
 | ID | 决定 | 理由 | 范围 / 约束 | 来源 |
 |---|---|---|---|---|
 | D-01 | GUI 用 **WPF**，运行时 **.NET 11**（2026-12-06 由 .NET 10 升级；未来只向上升级 .NET） | 原生 Windows 桌面、长期可维护；本机已装 SDK 11.0.100，与目标一致，避免额外安装 | **不考虑** Tauri / WinUI 3 / Flutter / Electron 迁移。TFM 用 `net11.0-windows` | F§1 + 用户决定 2026-12-06 |
+| D-51 | 系统主题（"跟随系统"）读注册表 `HKCU\...\Themes\Personalize\AppsUseLightTheme`：0 为深色，缺失按浅色 | 用户选定；官方支持路径，`net11.0-windows` 下无需额外包（实测构建通过） | `ISystemTheme` 接口在 Application，`SystemThemeProbe` 在 Infrastructure；App 层不得直接碰注册表 | 用户决定 2026-12-06 |
 | D-02 | 单解决方案内 **4 个项目**：App / Domain / Application / Infrastructure，**不再过度拆分** | 边界够用即可，避免项目爆炸 | 新增项目需明确理由并记入本文 | F§28、F§58 |
 | D-03 | 依赖注入与宿主用 `Microsoft.Extensions.Hosting`，MVVM 用 `CommunityToolkit.Mvvm` | 生态标准、与 DI/Logging/Config 一致 | — | F§76 |
 | D-04 | 持久化用 **SQLite**；表最少 6 张：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | 单机轻量、无需服务端 | 语言偏好并入 `settings`，第一版不单独建表 | U§38 |
@@ -134,7 +135,8 @@
 
 | 项 | 现状 | 需谁决定 |
 |---|---|---|
-| 系统主题（跟随 Windows）探测方式：读注册表（需 `Microsoft.Win32.Registry` 包）或 uxtheme P/Invoke | Phase 0 未实现，暂按浅色 | Phase 1 前定 |
+| 设置页各控件的持久化接线（间隔、并发、下载目录、开关） | 界面为静态，值未写入 `config.json` | Phase 1-d 续做 |
+| 目录选择对话框与"更改下载目录" | 未实现 | Phase 1-d 续做 |
 | Token 存储具体实现（DPAPI 用户范围 / Credential Manager） | 源文档只写"等机制" | 实现阶段定 |
 | Generator 是否为独立 git 仓库、与主仓库的相对位置 | 仅知"独立工作空间" | 建工作空间前定 |
 | Portable 判定判据（标记文件？`config.json` 存在性？） | 源文档仅描述行为 | 实现 `IAppPaths` 时定 |

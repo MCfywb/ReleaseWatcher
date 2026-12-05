@@ -110,7 +110,14 @@ dotnet run --project D:\code\ReleaseWatcher\src\ReleaseWatcher.App
 Get-Process ReleaseWatcher, aria2c -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
-**状态**：未执行。
+**状态**：**已执行启动冒烟（2026-12-06）**，`dotnet run --project src/ReleaseWatcher.App`：
+
+- 进程存活、窗口标题 `ReleaseWatcher` 出现，未崩溃
+- 日志输出：`外观已应用：System（深色=True）`、`启动完成 IsPortable=False DataDirectory=%LocalAppData%\ReleaseWatcher DownloadDirectory=%USERPROFILE%\Downloads`
+- 数据目录 `cache/ logs/ runtime/` 已创建
+- 进程已关闭，核验无残留
+
+**未验证**：视觉验收（两档窗口尺寸、深浅色逐控件、Tab 顺序、三态切换）——需人工在界面中核对，见计划第 6 节。
 
 ---
 

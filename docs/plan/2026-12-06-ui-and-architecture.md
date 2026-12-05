@@ -339,12 +339,39 @@ ReleaseWatcher/
 
 ---
 
+### Phase 1（2026-12-06，已完成静态界面）
+
+| 项 | 结果 |
+|---|---|
+| 外壳 | 侧栏 216 宽、4 项（概览/检测列表/下载/设置），内容区 `Surface` 底 + 左侧 hairline；无产品名、无分区标语 |
+| 路由 | 单 `ContentControl` + 4 个 `DataTemplate`，按 VM 类型选视图 |
+| 概览 | 最近发布列表：`Owner / Name` + Tag + 时间 + 新版本圆点；**无统计卡**（D-44/D-48） |
+| 检测列表 | 三栏 240/280/剩余：仓库（名字 + owner + 状态点 + 新版本数）→ Release（Tag + 时间 + 新点）→ 详情（Tag 标题 + 仓库 + 时间 + Assets + 备注） |
+| Asset 行 | 星标（仅推荐项）+ 名称 + 大小 + 「下载」ghost 按钮；底部「显示 N 个」 |
+| 下载 | 2 行：标题 + 文件名 + 2px 进度条 + 体积 + 速度；进行中显示「暂停」，完成显示「打开文件夹」 |
+| 设置 | 4 组（通用/检测/下载/网络），行 = label + 控件，无描述段；下载目录显示真实 Known Folder 路径 |
+| 控件样式 | 列表项（32/40 高、圆角 6、浅色选中）、主按钮、ghost 按钮、开关（18 方框）、2px 进度条 |
+| 假数据源 | `InMemoryWatchListSource`（6 仓库 / 7 Release / 详情含 Assets），替换点仅 DI 一行 |
+
+**运行期证据（冒烟，非视觉验收）**
+
+```text
+info: ThemeManager  外观已应用：System（深色=True）
+info: App           启动完成 IsPortable=False DataDirectory=…\AppData\Local\ReleaseWatcher DownloadDirectory=…\Downloads
+```
+
+窗口标题 `ReleaseWatcher` 出现、进程存活、数据目录 `cache/logs/runtime` 创建成功、进程已关闭无残留。
+
+**仍未做**：视觉验收（两档窗口、深浅色逐控件、Tab 顺序、空/加载/错误三态）；设置页控件持久化（R-14）；工具栏与「添加仓库」对话框；Asset 规则编辑器。
+
+---
+
 ## 附：执行顺序总览
 
 ```text
 Phase 0 骨架（1 commit）✅ 已完成
    ↓
-Phase 1-a Shell/侧栏/工具栏（1 commit）
+Phase 1-a~d 外壳 + 四页界面（合并为 1 commit）✅ 已完成
    ↓
 Phase 1-b 概览 + 检测列表三栏（1 commit）
    ↓

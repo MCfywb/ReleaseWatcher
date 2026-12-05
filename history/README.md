@@ -18,7 +18,8 @@
 | 2026-12-06 | 文档层奠基（记录于本表） | 空仓库（1 个初始提交）状态下建立 AGENTS.md、PROJECT_INDEX.md 与 docs/context 六件套；两份需求/设计文档迁入 `docs/context/source/` 作为冻结输入；核验并记录"本机仅 SDK 11.0.100，无 .NET 10 SDK" | `AGENTS.md`、`PROJECT_INDEX.md`、`docs/context/*` |
 | 2026-12-06 | 技术基线变更：.NET 10 → **.NET 11**（记录于本表） | 原基线要求 .NET 10，本机仅有 SDK 11.0.100。用户决定直接把目标框架升级为 .NET 11（TFM `net11.0-windows`），环境即满足基线，无需另装 SDK；`source/` 原文的 .NET 10 表述保留不改。同日确立提交/推送约定：改动后自动 commit，push 须明确指令并经本地代理 127.0.0.1:7897 | `DECISIONS.md` D-01、`MAP.md` 第五节、`AGENTS.md` 第九节 |
 | 2026-12-06 | Phase 0 骨架落地（记录于本表） | 建立 `ReleaseWatcher.slnx` 与 4 个项目、Host/DI 组合根、主题 token（双字典）、`IAppPaths`、`config.json` 读写；首次构建 0 警告 0 错误。实测修正两处计划偏差：WPF 不支持 `ThemeDictionaries`（改双字典替换）、日志抽象包由框架隐式提供（移除显式引用）。运行验证未执行 | `MAP.md` 第一节、`RUNBOOK.md` R-01、`DECISIONS.md` D-45/D-46、`docs/plan/2026-12-06-ui-and-architecture.md` 执行记录 |
-| 2026-12-06 | UI 简化提案的三项答复（记录于本表） | 取消概览页：**不采纳**（保留页面，仅按 D-44 删统计卡）；数据访问方案：**先解释再选**，随后选定 Dapper + 手写 SQL；LocalizationGenerator：**需要时再做** | `DECISIONS.md` D-47/D-48/D-50、计划第 8 节 |
+| 2026-12-06 | UI 简化提案的三项答复（记录于本表） | 取消概览页：**不采纳**（保留页面，仅按 D-44 删统计卡）；数据访问方案：先解释再选，随后选定 Dapper + 手写 SQL（D-50）；LocalizationGenerator：**需要时再做**（D-47） | `DECISIONS.md` D-47/D-48/D-50、计划第 8 节 |
+| 2026-12-06 | Phase 1 界面落地（记录于本表） | 侧栏 4 项 + 概览 + 检测列表三栏/详情/Assets + 下载 + 设置，全部静态假数据；控件样式与 token 收敛到 `Theme*.xaml` + `Controls.xaml`。系统主题改读注册表（D-51）。启动冒烟通过：`外观已应用：System（深色=True）`、路径为 `%LocalAppData%\ReleaseWatcher` 与 `Downloads`、窗口出现、进程已关闭。视觉验收与设置持久化未做（R-14） | `MAP.md` 第一节、`RUNBOOK.md` R-05、计划「Phase 1」执行记录 |
 
 ---
 

@@ -7,8 +7,45 @@
         MinWidth="{DynamicResource Size.MinWindowWidth}"
         MinHeight="{DynamicResource Size.MinWindowHeight}"
         FontFamily="{DynamicResource Font.Family}"
+        FontSize="{DynamicResource Font.Body}"
         Background="{DynamicResource Brush.Background}">
 
-    <!-- Phase 1-a 在此挂载侧栏、工具栏与内容路由。 -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
+        <Border Grid.Column="0" Width="{DynamicResource Size.SidebarWidth}" Background="Transparent">
+            <ListBox Margin="0,10,0,0"
+                     Style="{StaticResource NavListStyle}"
+                     ItemsSource="{Binding Pages}"
+                     SelectedItem="{Binding CurrentPage}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Glyph}"
+                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="{DynamicResource Font.Meta}"
+                                       Foreground="{DynamicResource Brush.Text.Secondary}"
+                                       Width="16"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}"
+                                       Margin="9,0,0,0"
+                                       FontSize="{DynamicResource Font.Body}"
+                                       Foreground="{DynamicResource Brush.Text.Primary}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Border Grid.Column="1"
+                Background="{DynamicResource Brush.Surface}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="1,0,0,0">
+            <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
+        </Border>
+    </Grid>
 </Window>
