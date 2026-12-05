@@ -1,0 +1,14 @@
+<Window x:Class="ReleaseWatcher.App.Shell.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ReleaseWatcher"
+        Width="1440"
+        Height="900"
+        MinWidth="{DynamicResource Size.MinWindowWidth}"
+        MinHeight="{DynamicResource Size.MinWindowHeight}"
+        FontFamily="{DynamicResource Font.Family}"
+        Background="{DynamicResource Brush.Background}">
+
+    <!-- Phase 1-a 在此挂载侧栏、工具栏与内容路由。 -->
+
+</Window>

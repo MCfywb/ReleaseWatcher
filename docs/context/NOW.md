@@ -1,6 +1,6 @@
 # NOW.md — 当前状态
 
-- 更新时间：2026-12-06（第三轮：产出 Phase 0–1 分层计划，待确认）
+- 更新时间：2026-12-06（第四轮：Phase 0 骨架落地并首次构建通过）
 - 更新人：AI 协作会话
 - 核验范围：仓库内容、git 状态、本机 .NET SDK 列表。**未核验**：任何代码可编译性（尚无代码）。
 
@@ -12,11 +12,11 @@
 
 **已完成（第二轮）**：技术基线由 .NET 10 升级为 **.NET 11**（`DECISIONS.md` D-01）；确立提交约定（每次改动自动 commit，**不自动 push**，push 经本地代理 `127.0.0.1:7897`）。
 
-**已完成（第三轮）**：产出 `docs/plan/2026-12-06-ui-and-architecture.md`（目标与范围 / 架构调整 / 设计规范 / 实现要点 / 验证清单），确立文案极简原则 D-44；与冻结规格的 11 处冲突已逐条登记。
+**已完成（第三轮）**：产出 `docs/plan/2026-12-06-ui-and-architecture.md`（目标与范围 / 架构调整 / 设计规范 / 实现要点 / 验证清单），确立文案极简原则 D-44；与冻结规格的冲突逐条登记。
 
-**当前状态：等待 3 项确认**（计划第 8 节）——取消概览页、Dapper 装包、Generator 推迟。确认后即可执行 Phase 0。
+**已完成（第四轮）**：用户答复三项——保留概览页（D-48）、Generator 需要时再做（D-47）、数据访问方案待选；**Phase 0 骨架已落地并首次构建通过（0 警告 0 错误）**。
 
-**下一目标**：Phase 0「工程初始化」——建立 `ReleaseWatcher.slnx`，四个项目骨架（App / Domain / Application / Infrastructure）以 `net11.0-windows` 为目标，打通 DI、Logging、Configuration、SQLite、Path Provider、Theme。依据：`source/development-plan-ui.md` 第五十节、`source/feasibility-analysis.md` 第八十一节。
+**下一目标**：Phase 1-a 外壳（侧栏 + 工具栏 + 路由），随后 1-b 概览/检测列表、1-c 详情、1-d 下载与设置。
 
 ---
 
@@ -24,31 +24,42 @@
 
 | 项 | 状态 | 证据 |
 |---|---|---|
-| 仓库 | 已初始化，分支 `main`，远程 `github.com/MCfywb/ReleaseWatcher` | `git log --oneline` → `5696dd8 chore: 重置仓库，建立空初始提交` |
-| 代码 | **无**。无 `.slnx`、无 `src/`、无 `localization/` | 根目录仅 `.git`（文档建立前） |
-| 构建 | **未执行**。无解决方案文件 | — |
+| 仓库 | 已初始化，分支 `main`，远程 `github.com/MCfywb/ReleaseWatcher` | `git log --oneline` |
+| 代码 | Phase 0 骨架已建：4 项目 + 组合根 + 主题 + 路径 + 配置 | `MAP.md` 第一节实际目录 |
+| 构建 | **已执行，通过**（0 警告 0 错误） | `dotnet build ReleaseWatcher.slnx -c Debug` → `已成功生成` |
+| 运行验证 | **未执行**（未启动 GUI 窗口） | `RUNBOOK.md` R-05 |
 | 测试 | **未执行**。无测试项目 | — |
-| 文档层 | 已建立 9 个文件（不含两份冻结输入，清单见 `PROJECT_INDEX.md` 第三节） | 本轮创建 |
-| 需求输入 | 两份冻结文档已迁入 `docs/context/source/` | 与用户提供的原件逐字节复制（40502 / 41914 字节） |
-| .NET SDK | `11.0.100`，**与 .NET 11 基线一致**，环境前置条件满足 | `dotnet --list-sdks` → `11.0.100 [C:\Program Files\dotnet\sdk]` |
-| 技术基线 | 已由 .NET 10 升级为 **.NET 11**，TFM `net11.0-windows` | `DECISIONS.md` D-01；用户决定 2026-12-06 |
+| 文档层 | 9 个文件 + 计划 1 个 | `PROJECT_INDEX.md` 第三节 |
+| 需求输入 | 两份冻结文档已迁入 `docs/context/source/` | 与原件逐字节一致（40502 / 41914 字节） |
+| .NET SDK | `11.0.100`，与 .NET 11 基线一致 | `dotnet --list-sdks` |
+| 技术基线 | .NET 11，App/Infrastructure `net11.0-windows`，Domain/Application `net11.0` | 构建输出 + `DECISIONS.md` D-01 |
+| 第三方包 | `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm` 8.4.2（均在 App） | `dotnet add package` 输出 |
 | OS | Windows 11（内核 10.0.26300） | `cmd /c ver` |
+
+### 本轮实测偏差（与计划不符之处）
+
+| 计划写法 | 实际 | 原因 |
+|---|---|---|
+| `Theme.xaml` 用 `ThemeDictionaries` 承载深浅色 | 拆为 `Theme.Light.xaml` / `Theme.Dark.xaml` + `ThemeManager` 运行时替换 | WPF 无 `ThemeDictionaries`（编译报 MC3074），见 D-46 |
+| Infrastructure 显式引用 `Microsoft.Extensions.Logging.Abstractions` | 已移除 | 框架隐式提供，显式引用触发 NU1510 |
 
 ---
 
 ## 三、阻塞
 
-**无。** 原 R-05（.NET 10 SDK 缺失）已随目标框架升级为 .NET 11 而解除，见 `RISKS.md` R-05。
+**无。** 原 R-05（.NET 10 SDK 缺失）已随目标框架升级为 .NET 11 而解除。
+
+**待定但不阻塞当前阶段**：数据访问方案（Phase 2 前必须定，见 `DECISIONS.md` 第十节）、系统主题探测方式（Phase 1 前定）。
 
 ---
 
 ## 四、下一步（按序）
 
-0. 取得计划第 8 节 3 项确认；A-3 涉及 NuGet 装包，装包前再确认一次。
-1. Phase 0 骨架：`ReleaseWatcher.slnx` + 4 项目（App 为 `net11.0-windows`）+ Host/DI + `Theme.xaml` token + `IAppPaths` + `config.json`；首次构建并记录实际 TFM（`RUNBOOK.md` R-01）。
-2. Phase 1-a~d：Shell → 检测列表三栏 → 详情/Assets → 下载/设置，全部用假数据；每步一个 commit。
-3. 三态巡检 + 文案审计（按计划第 6.3 节），截图存 `build/ui-snapshots/`。
-4. 你验收后再决定是否进入 Phase 2（SQLite + Repository CRUD）。
+0. ~~取得计划第 8 节确认~~ —— 已答复：保留概览页（D-48）、Generator 需要时再做（D-47）、数据访问方案待选。
+1. ~~Phase 0 骨架~~ —— 已完成，构建 0 警告 0 错误（`RUNBOOK.md` R-01）。
+2. Phase 1-a~d：外壳（侧栏/工具栏/路由）→ 概览与检测列表 → 详情/Assets → 下载/设置，全部假数据；每步一个 commit。
+3. 三态巡检 + 文案审计（计划第 6.3 节），截图存 `build/ui-snapshots/`。
+4. 你验收后再决定是否进入 Phase 2（SQLite + Repository CRUD）；进入前必须先定数据访问方案。
 5. 全程 commit 自动、push 等你指令（`AGENTS.md` 第九节）。
 
 ---
@@ -68,8 +79,9 @@ dotnet --list-sdks
 ## 六、待核实清单
 
 - 待核实：项目最终工作目录是否固定在 `D:/code/ReleaseWatcher`（源文档示例为 `D:\Development\ReleaseWatcher`）。
-- 待核实：`.NET 11` 基线在 WPF 项目上的首次实际构建结果（SDK 已具备，编译未验证）。
+- ~~待核实：`.NET 11` 基线首次构建结果~~ —— **已核实**：构建通过（0 警告 0 错误）；运行验证仍未执行。
 - 待核实：本地代理 `127.0.0.1:7897` 的可用性（仅首次 push 时验证，失败需如实上报）。
 - 待核实：GitHub Token 的安全存储实现方式（DPAPI 用户范围 vs Credential Manager），源文档仅给"等机制"。
-- 待核实：Portable 判定方式（是否存在标记文件/`config.json`），源文档只描述行为未给判据。
+- ~~待核实：Portable 判定方式~~ —— **已定**：程序目录存在 `ReleaseWatcher.portable` 标记文件（D-45）。
+- 待核实：系统主题（跟随 Windows）探测方式（注册表包 vs uxtheme P/Invoke），Phase 1 前定。
 - 待核实：CI（GitHub Actions）是否在本项目落地，源文档为"推荐增加"。

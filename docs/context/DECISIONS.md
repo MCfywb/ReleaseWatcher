@@ -19,6 +19,7 @@
 | D-04 | 持久化用 **SQLite**；表最少 6 张：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | 单机轻量、无需服务端 | 语言偏好并入 `settings`，第一版不单独建表 | U§38 |
 | D-05 | **两个独立工作空间**：`ReleaseWatcher` 与 `ReleaseWatcher.LocalizationGenerator`，各自独立 `.slnx` | 主程序不被开发工具依赖污染；Generator 可独立分发/独立 CI | 主程序**不得**反向引用 Generator | F§34、F§36、F§77、F§78 |
 | D-06 | 所有路径经 `IAppPaths` 统一提供；下载目录用 Windows Known Folder | 安装版/Portable 双形态、禁止硬编码用户目录 | 程序目录与数据目录分离 | F§71、U§40 |
+| D-45 | **Portable 判定**：程序目录下存在 `ReleaseWatcher.portable` 标记文件即视为 Portable；否则为安装版 | 源文档只描述行为未给判据，需要一个明确、可复现的开关 | 数据目录随之切换；标记文件存在但目录不可写时**抛出可读异常**，不做静默回退 | 自定（Phase 0 实现），2026-12-06 |
 
 ---
 
@@ -82,6 +83,7 @@
 | D-32 | 运行时 `ILanguageService` 提供 `Get / Get(context) / Format / Format(context) / SetLanguage`；切换语言不重启，经 `LanguageChanged` 刷新绑定 | 用户体验 | WPF 侧 `{loc:T 立即检查}`、`loc:L.Value`、`loc:L.Context` | F§47、F§48、F§50 |
 | D-33 | 开发期语言源在 `localization/`，发布时复制到程序目录 `Languages/`；TOML **不嵌进 EXE** | 支持第三方语言包与后续远程更新 | TOML 带 `[meta] culture/version/source_culture` | F§51、F§52、F§55 |
 | D-34 | 不直接依赖 LazyTranslate（其自我定位为内部使用、仅 WPF/VB.NET），只借鉴设计 | 生产风险 | 自研 C# 实现 | F§31、F§32、F§75 |
+| D-47 | **LocalizationGenerator 推迟到真正需要时再做**；Phase 1 先用 `ILanguageService` 接口 + 中文直通实现 | 用户决定 2026-12-06；文案量因 D-44 大幅下降，人工维护成本低于工具成本 | 不阻塞 UI 施工；出现双语需求时再按 F§57 独立建工作空间 | 用户决定 2026-12-06 |
 
 ---
 
@@ -95,6 +97,9 @@
 | D-38 | 状态**不只靠颜色**表达，必须配文字或图标；内部状态名不直接暴露给用户 | 可访问性与可理解性 | 例：`ResolvingUrl` → "正在获取下载地址…" | U§11、U§15、U§6 |
 | D-39 | 技术信息（ETag、Rate Limit、RPC 等）收进「高级/诊断」，Dashboard 只呈现数量与最近事件 | 内容优先 | — | U§62 |
 | D-44 | **文案极简原则**：删除口号、说明句、次要标签；控件必须自解释；若某页面必须依赖这些元素才能被理解，则**重做布局**，不补文案 | 用户指示；界面文字越少，扫读越快、维护成本越低 | 界面文字只允许四类：导航名 / 控件名 / 数据 / 一行错误。与原文 U§16–17、§20、§21 等"带描述"条款冲突处，按 `docs/plan/2026-12-06-ui-and-architecture.md` 第 7 节逐条登记替代 | 用户指示 2026-12-06 |
+| D-46 | 主题切换用**双字典替换**（`Theme.Light.xaml` / `Theme.Dark.xaml` 键名一致，运行时替换 MergedDictionaries），不用 `ThemeDictionaries` | WPF 不提供 `ThemeDictionaries`（编译报 MC3074），该机制属 UWP/WinUI | 控件必须用 `DynamicResource` 引用画刷，切换才即时生效；`System`（跟随系统）探测尚未实现，暂按浅色并记录日志 | Phase 0 实测，2026-12-06 |
+| D-48 | **保留「概览」页**，一级导航仍为四项（概览 / 检测列表 / 下载 / 设置）；但按 D-44 去掉三张「标签+数字」统计卡，页面内容改为最近发布列表，计数进侧栏 | 用户不采纳取消该页的提案；但统计卡的标签属 D-44 明令删除的次要标签 | 页面保留，视觉按 D-44 重做；不涉及数据模型与查询变更 | 用户决定 2026-12-06 + D-44 |
+| D-49 | 采纳计划中的工程决定：删 Commands/Queries 与 MediatR 式分发、按垂直切片施工、层级只用字号/字重/留白、每屏至多一个 accent 主操作、侧栏无品牌字样、空状态=空白+按钮、状态用点+字重、设置 9 组并 4 组、视觉值集中到 `Theme.xaml`、深浅色同一套 token、单 Window + DataTemplate 路由、每页一个 VM、UI 不直接 new HttpClient/Process、Phase 1 用假数据经 DI 替换 | 减少仪式与返工面 | 详见 `docs/plan/2026-12-06-ui-and-architecture.md` 第 2 节；用户未否决，2026-12-06 | 计划文件 + 用户默认采纳 |
 
 ---
 
@@ -128,7 +133,8 @@
 
 | 项 | 现状 | 需谁决定 |
 |---|---|---|
-| UI 与架构简化提案（取消概览页、设置 9→4 组、Dapper+手写 SQL、Generator 推迟、删 Commands/Queries） | 已成文，**未确认**，不得当作已定方案施工 | 用户；见 `docs/plan/2026-12-06-ui-and-architecture.md` 第 8 节 |
+| 数据访问方案（Dapper + 手写 SQL / EF Core / 原生 ADO.NET） | 已解释用途，**待用户选择**，Phase 2 前必须定 | 用户 |
+| 系统主题（跟随 Windows）探测方式：读注册表（需 `Microsoft.Win32.Registry` 包）或 uxtheme P/Invoke | Phase 0 未实现，暂按浅色 | Phase 1 前定 |
 | Token 存储具体实现（DPAPI 用户范围 / Credential Manager） | 源文档只写"等机制" | 实现阶段定 |
 | Generator 是否为独立 git 仓库、与主仓库的相对位置 | 仅知"独立工作空间" | 建工作空间前定 |
 | Portable 判定判据（标记文件？`config.json` 存在性？） | 源文档仅描述行为 | 实现 `IAppPaths` 时定 |

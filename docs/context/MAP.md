@@ -6,28 +6,51 @@
 
 ---
 
-## 一、实际目录（当前，已核验）
+## 一、实际目录（当前，已核验 2026-12-06）
 
 ```text
 D:/code/ReleaseWatcher/
 ├── .git/
+├── .gitignore
 ├── AGENTS.md
 ├── PROJECT_INDEX.md
+├── ReleaseWatcher.slnx
 ├── docs/
-│   └── context/
-│       ├── NOW.md
-│       ├── MAP.md
-│       ├── RUNBOOK.md
-│       ├── DECISIONS.md
-│       ├── RISKS.md
-│       └── source/
-│           ├── feasibility-analysis.md
-│           └── development-plan-ui.md
-└── history/
-    └── README.md
+│   ├── context/{NOW,MAP,RUNBOOK,DECISIONS,RISKS}.md
+│   ├── context/source/{README,feasibility-analysis,development-plan-ui}.md
+│   └── plan/2026-12-06-ui-and-architecture.md
+├── history/README.md
+└── src/
+    ├── ReleaseWatcher.App/            net11.0-windows · WPF
+    │   ├── App.xaml(.cs)              组合根：Host + DI + 主题 + 窗口
+    │   ├── Shell/ShellWindow.xaml(.cs) 外壳窗口（Phase 1 挂载导航）
+    │   └── Themes/                    Theme.xaml（与主题无关 token）
+    │                                  Theme.Light.xaml / Theme.Dark.xaml（画刷）
+    │                                  ThemeManager.cs（双字典切换）
+    ├── ReleaseWatcher.Domain/         net11.0 · 空（Phase 2 起放实体）
+    ├── ReleaseWatcher.Application/    net11.0
+    │   ├── Abstractions/{IAppPaths,IConfigStore}.cs
+    │   └── Configuration/AppConfig.cs
+    └── ReleaseWatcher.Infrastructure/ net11.0-windows
+        ├── Configuration/JsonConfigStore.cs
+        ├── Paths/AppPathProvider.cs
+        └── Windows/KnownFolders.cs    SHGetKnownFolderPath 取 Downloads
 ```
 
-**不存在**：`ReleaseWatcher.slnx`、`src/`、`localization/`、`tests/`、`build/`。任何文档不得假设它们已存在。
+**不存在**：`localization/`、`tests/`、`build/`。Phase 0 之后仍无数据库、无 GitHub、无 aria2 代码。
+
+### 项目引用与包（Phase 0 实测）
+
+| 项目 | TFM | 引用 | 包 |
+|---|---|---|---|
+| App | `net11.0-windows` | Application、Domain、Infrastructure | `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm` 8.4.2 |
+| Application | `net11.0` | Domain | 无 |
+| Domain | `net11.0` | 无 | 无 |
+| Infrastructure | `net11.0-windows` | Application、Domain | 无（`Microsoft.Extensions.Logging.Abstractions` 由框架隐式提供，显式引用会触发 NU1510，已移除） |
+
+依赖方向：`App → Application → Domain`，`Infrastructure → Application/Domain`；`App` 仅在组合根接触 `Infrastructure` 的具体类型。
+
+**命名陷阱**：`ReleaseWatcher.Application` 是命名空间成员，会遮蔽 `System.Windows.Application`。在 `ReleaseWatcher.App.*` 命名空间内必须写全限定名 `System.Windows.Application`（using 别名无效）。
 
 ---
 

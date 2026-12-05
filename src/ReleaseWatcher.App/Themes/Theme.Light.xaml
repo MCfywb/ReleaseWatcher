@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 浅色主题画刷。键名与 Theme.Dark.xaml 保持一致。颜色格式 #AARRGGBB。 -->
+
+    <SolidColorBrush x:Key="Brush.Background" Color="#FFF5F5F7" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Brush.Text.Primary" Color="#FF1D1D1F" />
+    <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#FF6E6E73" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#14000000" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#FF007AFF" />
+    <SolidColorBrush x:Key="Brush.Success" Color="#FF34C759" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FFFF9500" />
+    <SolidColorBrush x:Key="Brush.Error" Color="#FFFF3B30" />
+
+</ResourceDictionary>

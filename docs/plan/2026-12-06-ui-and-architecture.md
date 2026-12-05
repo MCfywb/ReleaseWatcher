@@ -1,10 +1,10 @@
 # 分层计划：Apple Notes 级简洁化 + Phase 0–1 施工
 
 - 日期：2026-12-06
-- 状态：**待确认**（第 8 节列 3 项需你点头，其余为工程内部决定）
+- 状态：**已答复并进入施工**（Phase 0 完成，见文末「执行记录」；Phase 1 待启动）
 - 依据：`docs/context/source/` 两份冻结文档、`docs/context/DECISIONS.md`、用户当日指示（清除标语/提示文字/次要标签）
 - 路径约定：本文出现的 `DECISIONS.md` / `MAP.md` / `RISKS.md` / `NOW.md` 均指 `../context/` 下同名文件；`source/…` 指 `../context/source/…`
-- 本文是**施工计划**，不是决策权威。决策确认后迁入 `DECISIONS.md`，本文归档到 `history/`。
+- 本文是**施工计划**，不是决策权威。已确认的决定已迁入 `DECISIONS.md`（D-44～D-49），本文保留提案、排序与验收记录。
 
 ---
 
@@ -51,11 +51,11 @@ SQLite 建表、GitHub 检测、Asset 评分、aria2、代理、LocalizationGene
 
 | ID | 决定 | UX 收益 | DX 收益 | AgentX 收益 | 状态 |
 |---|---|---|---|---|---|
-| A-1 | 取消独立「概览」页，导航收为 **检测列表 / 下载 / 设置** 三项；新版本数量作为侧栏项尾部的一个数字 | 启动即核心内容，少一次点击、少一屏认知负担 | 少 1 个 View/VM/查询，少 1 套图表与卡片样式 | 少一页需维护、少一份布局规则；路由表更短，读上下文更省 | **待确认** |
-| A-2 | 保留 4 项目分层，但**删除 Commands/Queries 目录与 MediatR 式分发**，服务直接注入 | 交互无中介延迟，状态更新路径短 | 少三层跳转，调试栈短 | 一个调用 = 一处代码，无需追 handler 注册 | 采纳 |
-| A-3 | 数据访问用 **Dapper + 手写 SQL**，不用 EF Core | 启动快、行为可预期 | SQL 即事实，改字段不用改模型映射 | 全部 SQL 可 grep，无迁移魔法 | **待确认（需装包）** |
-| A-4 | 施工顺序按**垂直切片**而非横向铺满：先一条端到端可见的链路 | 更早拿到可用路径 | 每步都能运行验证 | 每个切片自带验收点，不需全局理解 | 采纳 |
-| A-5 | LocalizationGenerator 推迟；先 `ILanguageService` 接口 + zh-CN 直通实现 | 无感（中文用户） | 不必同时维护两套文案 | 减少一处待生成产物，避免半成品 TOML 干扰 | 采纳 |
+| A-1 | 取消独立「概览」页，导航收为 **检测列表 / 下载 / 设置** 三项；新版本数量作为侧栏项尾部的一个数字 | 启动即核心内容，少一次点击、少一屏认知负担 | 少 1 个 View/VM/查询，少 1 套图表与卡片样式 | 少一页需维护、少一份布局规则；路由表更短，读上下文更省 | **不采纳**（用户 2026-12-06）。改为 D-48：保留页面与四区导航，仅按 D-44 删除统计卡 |
+| A-2 | 保留 4 项目分层，但**删除 Commands/Queries 目录与 MediatR 式分发**，服务直接注入 | 交互无中介延迟，状态更新路径短 | 少三层跳转，调试栈短 | 一个调用 = 一处代码，无需追 handler 注册 | 采纳（D-49） |
+| A-3 | 数据访问用 **Dapper + 手写 SQL**，不用 EF Core | 启动快、行为可预期 | SQL 即事实，改字段不用改模型映射 | 全部 SQL 可 grep，无迁移魔法 | **待用户选择**（已解释用途，Phase 2 前必须定） |
+| A-4 | 施工顺序按**垂直切片**而非横向铺满：先一条端到端可见的链路 | 更早拿到可用路径 | 每步都能运行验证 | 每个切片自带验收点，不需全局理解 | 采纳（D-49） |
+| A-5 | LocalizationGenerator 推迟；先 `ILanguageService` 接口 + zh-CN 直通实现 | 无感（中文用户） | 不必同时维护两套文案 | 减少一处待生成产物，避免半成品 TOML 干扰 | 采纳（用户：需要时再做，D-47） |
 
 ### 2.2 设计规范
 
@@ -136,8 +136,9 @@ ReleaseWatcher/
 |---|---|---|
 | 间距 | 4 / 8 / 12 / 16 / 24 / 32 | 6 级，够用且不纠结 |
 | 字号 | Title 20/600 · Body 15/400 · Meta 13/400 · Micro 12/400 | 4 级；不再引入 28/22/17 |
-| 颜色（浅） | bg `#F5F5F7` · surface `#FFFFFF` · text `#1D1D1F` · secondary `#6E6E73` · border `#00000014` · accent `#007AFF` · success `#34C759` · warning `#FF9500` · error `#FF3B30` | 9 个 |
-| 颜色（深） | bg `#1E1E1E` · surface `#252525` · text `#F5F5F7` · secondary `#98989D` · border `#FFFFFF1F` · accent 同色略提亮 | 键名与浅色一致 |
+| 颜色 | 浅色 9 个画刷 + 深色同名 9 个画刷，分置 `Theme.Light.xaml` / `Theme.Dark.xaml` | WPF 无 `ThemeDictionaries`，改双字典运行时替换（D-46） |
+| 颜色（浅） | bg `#F5F5F7` · surface `#FFFFFF` · text `#1D1D1F` · secondary `#6E6E73` · border `#14000000` · accent `#007AFF` · success `#34C759` · warning `#FF9500` · error `#FF3B30` | 9 个 |
+| 颜色（深） | bg `#1E1E1E` · surface `#252525` · text `#F5F5F7` · secondary `#98989D` · border `#1FFFFFFF` · accent `#0A84FF` | 键名与浅色一致 |
 | 圆角 | 6（选中）· 8（输入/按钮）· 10（对话框） | 3 级 |
 | 描边 | 1px hairline，仅用于分栏与列表分隔 | 不用阴影 |
 | 尺寸 | 侧栏 216 · 工具栏 52 · 列表行 40 · 侧栏项 32 · 内容内边距 24 | 窗口最小 1200×760，推荐 1440×900 |
@@ -207,7 +208,7 @@ ReleaseWatcher/
 
 1. `dotnet new sln` → `ReleaseWatcher.slnx`；建 4 个项目（App 为 `net11.0-windows` + `UseWPF`）
 2. App 接入 `Microsoft.Extensions.Hosting` + `CommunityToolkit.Mvvm`，`Program.cs`/`App.xaml.cs` 组合根
-3. `Theme.xaml` 落 4.1 全部 token（含 `ThemeDictionaries`）
+3. `Theme.xaml` 落 4.1 全部 token；颜色拆到 `Theme.Light.xaml` / `Theme.Dark.xaml`，由 `ThemeManager` 切换（**实测修正**：WPF 不支持 `ThemeDictionaries`）
 4. `IAppPaths` + `AppPathProvider`（安装版/Portable 双形态，按 `MAP.md` 第三节）
 5. `config.json` 读写（`Microsoft.Extensions.Configuration.Json`）
 6. **首次构建**，记录实际 TFM 输出
@@ -288,8 +289,8 @@ ReleaseWatcher/
 
 | 原文条款 | 原文要求 | 现决定 | 理由 |
 |---|---|---|---|
-| U§9 概览页 | 三张统计卡 + 最近发布 | 取消该页，计数进侧栏与列表 | 卡片是"标签+数字"，正是要删的次要标签；核心信息在列表 |
-| U§10 / U§61 四区导航 | 概览/检测列表/下载/设置 | 三项 | 同上；少一屏即少一套空白态 |
+| U§9 概览页 | 三张统计卡 + 最近发布 | **保留页面**（D-48），但删掉三张统计卡，内容改为最近发布列表，计数进侧栏 | 统计卡是"标签+数字"，正是 D-44 要删的次要标签；核心信息在列表 |
+| U§10 / U§61 四区导航 | 概览/检测列表/下载/设置 | **保留四项**（A-1 不采纳） | 用户决定保留概览页 |
 | U§16–17 设置页 | 分组 + 标题 + **描述** + 控件 | 分组 + label + 控件 | 描述句是典型提示文字 |
 | U§20 空状态 | 图标 + 标题 + 说明段 + 按钮 | 空白 + 按钮 | 说明段在用户已经想加仓库时无信息量 |
 | U§21 错误态 | 三行解释 | 一行 + 按钮 | 保留最小可行动信息 |
@@ -304,24 +305,48 @@ ReleaseWatcher/
 
 ---
 
-## 8. 待确认（3 项）
+## 8. 三项确认的答复（2026-12-06）
 
-1. **A-1 取消「概览」页** —— 产品级改动。若不采纳，回落方案：保留概览但只剩"最近发布"列表 + 侧栏计数，删掉三张统计卡。
-2. **A-3 Dapper + 手写 SQL** —— 需安装 `Dapper` 与 `Microsoft.Data.Sqlite` 两个 NuGet 包。装包前我会再向你确认。
-3. **A-5 Generator 推迟** —— 若你希望第一期就建立独立工作空间，我按原计划先做 Generator，静态 UI 顺延。
+| 项 | 提案 | 答复 | 落地 |
+|---|---|---|---|
+| A-1 | 取消概览页 | **不采纳** | D-48：保留页面与四区导航，仅按 D-44 删统计卡 |
+| A-3 | Dapper + 手写 SQL | **先解释用途再选** | 已解释；Phase 2 前必须定，Phase 0/1 不受影响 |
+| A-5 | Generator 推迟 | **需要时再做** | D-47 |
 
-**不需要你确认的**：A-2/A-4、B-2～B-9、C-1～C-4、第 4 节全部数值、第 5 节顺序。这些是可逆的工程决定，已按上述流程执行与登记。
+其余工程决定（A-2、A-4、B-2～B-9、C-1～C-4、第四节数值、第五节顺序）按 D-49 采纳执行。
+
+---
+
+## 执行记录
+
+### Phase 0（2026-12-06，已完成）
+
+| 步骤 | 结果 |
+|---|---|
+| `ReleaseWatcher.slnx` + 4 项目 | 完成。App/Infrastructure `net11.0-windows`，Domain/Application `net11.0` |
+| Host/DI 组合根 | 完成。`App.xaml.cs` 注册 `IAppPaths`、`IConfigStore`、`ThemeManager`、`ShellWindow` |
+| 主题 token | 完成。`Theme.xaml` + `Theme.Light.xaml` / `Theme.Dark.xaml` + `ThemeManager` |
+| `IAppPaths` | 完成。安装版/Portable 双形态 + Known Folder Downloads + 目录创建失败给可读异常 |
+| `config.json` | 完成。`JsonConfigStore` 读写；损坏时备份为 `.corrupt` 并回落默认值 |
+| 首次构建 | **通过：0 警告 0 错误**（`RUNBOOK.md` R-01） |
+
+**实测偏差**
+
+- WPF 不支持 `ThemeDictionaries`（MC3074）→ 改双字典替换（D-46）。
+- `Microsoft.Extensions.Logging.Abstractions` 在 `net11.0-windows` 下由框架隐式提供，显式引用触发 NU1510 → 已移除该引用。
+- 命名空间成员 `ReleaseWatcher.Application` 会遮蔽 `System.Windows.Application`，`App` 类与 `ThemeManager` 内必须写全限定名。
+- **未执行运行验证**：未启动 GUI 窗口，`RUNBOOK.md` R-05 仍为未执行。
 
 ---
 
 ## 附：执行顺序总览
 
 ```text
-Phase 0 骨架（1 commit）
+Phase 0 骨架（1 commit）✅ 已完成
    ↓
 Phase 1-a Shell/侧栏/工具栏（1 commit）
    ↓
-Phase 1-b 检测列表三栏（1 commit）
+Phase 1-b 概览 + 检测列表三栏（1 commit）
    ↓
 Phase 1-c 详情 + Assets（1 commit）
    ↓

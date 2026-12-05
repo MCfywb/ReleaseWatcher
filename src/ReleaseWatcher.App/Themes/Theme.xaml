@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!--
+        视觉 token 唯一来源（与主题无关的部分）。
+        颜色在 Theme.Light.xaml / Theme.Dark.xaml 中定义，键名一致，由 ThemeManager 切换。
+        控件内禁止硬编码颜色、字号、间距、圆角。
+        规范见 docs/plan/2026-12-06-ui-and-architecture.md 第四节。
+    -->
+
+    <!-- 字体：仅 4 级字号 -->
+    <FontFamily x:Key="Font.Family">Segoe UI Variable</FontFamily>
+    <sys:Double x:Key="Font.Title">20</sys:Double>
+    <sys:Double x:Key="Font.Body">15</sys:Double>
+    <sys:Double x:Key="Font.Meta">13</sys:Double>
+    <sys:Double x:Key="Font.Micro">12</sys:Double>
+
+    <FontWeight x:Key="Weight.Semibold">SemiBold</FontWeight>
+    <FontWeight x:Key="Weight.Regular">Normal</FontWeight>
+
+    <!-- 间距：6 级 -->
+    <sys:Double x:Key="Space.4">4</sys:Double>
+    <sys:Double x:Key="Space.8">8</sys:Double>
+    <sys:Double x:Key="Space.12">12</sys:Double>
+    <sys:Double x:Key="Space.16">16</sys:Double>
+    <sys:Double x:Key="Space.24">24</sys:Double>
+    <sys:Double x:Key="Space.32">32</sys:Double>
+
+    <!-- 圆角：3 级 -->
+    <CornerRadius x:Key="Radius.Selection">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Dialog">10</CornerRadius>
+
+    <!-- 尺寸 -->
+    <sys:Double x:Key="Size.SidebarWidth">216</sys:Double>
+    <sys:Double x:Key="Size.ToolbarHeight">52</sys:Double>
+    <sys:Double x:Key="Size.RowHeight">40</sys:Double>
+    <sys:Double x:Key="Size.SidebarItemHeight">32</sys:Double>
+    <sys:Double x:Key="Size.MinWindowWidth">1200</sys:Double>
+    <sys:Double x:Key="Size.MinWindowHeight">760</sys:Double>
+
+    <Thickness x:Key="Padding.Content">24</Thickness>
+    <Thickness x:Key="Padding.Row">12,8</Thickness>
+
+</ResourceDictionary>

@@ -40,7 +40,7 @@ dotnet build D:\code\ReleaseWatcher\ReleaseWatcher.slnx -c Debug
 - 警告按项目记录；不得以 `-warnaserror` 掩盖。
 - 若报 `NETSDK1045`（SDK 不支持目标框架）→ 转 R-00 处理，不要擅自改 TFM 降级。
 
-**状态**：未执行（无解决方案文件）。
+**状态**：**已执行（2026-12-06）** —— `已成功生成。0 个警告 0 个错误`。实际 TFM：Domain/Application `net11.0`，Infrastructure/App `net11.0-windows`。**仅构建通过，未做运行验证**（R-05 未执行）。
 
 ---
 
