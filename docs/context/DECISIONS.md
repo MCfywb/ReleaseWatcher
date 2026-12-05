@@ -17,6 +17,7 @@
 | D-02 | 单解决方案内 **4 个项目**：App / Domain / Application / Infrastructure，**不再过度拆分** | 边界够用即可，避免项目爆炸 | 新增项目需明确理由并记入本文 | F§28、F§58 |
 | D-03 | 依赖注入与宿主用 `Microsoft.Extensions.Hosting`，MVVM 用 `CommunityToolkit.Mvvm` | 生态标准、与 DI/Logging/Config 一致 | — | F§76 |
 | D-04 | 持久化用 **SQLite**；表最少 6 张：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | 单机轻量、无需服务端 | 语言偏好并入 `settings`，第一版不单独建表 | U§38 |
+| D-50 | 数据访问用 **Dapper + 手写 SQL**（底层驱动 `Microsoft.Data.Sqlite`），不用 EF Core、不用原生 ADO.NET 样板 | 6 张表、查询形态简单，薄映射足够；SQL 成为唯一事实源，人与 AI 都能直接审阅 | 字段改名需同步改 SQL 与模型；两个包在 Phase 2 开工前安装（装包前仍需告知用户） | 用户选择 2026-12-06 |
 | D-05 | **两个独立工作空间**：`ReleaseWatcher` 与 `ReleaseWatcher.LocalizationGenerator`，各自独立 `.slnx` | 主程序不被开发工具依赖污染；Generator 可独立分发/独立 CI | 主程序**不得**反向引用 Generator | F§34、F§36、F§77、F§78 |
 | D-06 | 所有路径经 `IAppPaths` 统一提供；下载目录用 Windows Known Folder | 安装版/Portable 双形态、禁止硬编码用户目录 | 程序目录与数据目录分离 | F§71、U§40 |
 | D-45 | **Portable 判定**：程序目录下存在 `ReleaseWatcher.portable` 标记文件即视为 Portable；否则为安装版 | 源文档只描述行为未给判据，需要一个明确、可复现的开关 | 数据目录随之切换；标记文件存在但目录不可写时**抛出可读异常**，不做静默回退 | 自定（Phase 0 实现），2026-12-06 |
@@ -133,7 +134,6 @@
 
 | 项 | 现状 | 需谁决定 |
 |---|---|---|
-| 数据访问方案（Dapper + 手写 SQL / EF Core / 原生 ADO.NET） | 已解释用途，**待用户选择**，Phase 2 前必须定 | 用户 |
 | 系统主题（跟随 Windows）探测方式：读注册表（需 `Microsoft.Win32.Registry` 包）或 uxtheme P/Invoke | Phase 0 未实现，暂按浅色 | Phase 1 前定 |
 | Token 存储具体实现（DPAPI 用户范围 / Credential Manager） | 源文档只写"等机制" | 实现阶段定 |
 | Generator 是否为独立 git 仓库、与主仓库的相对位置 | 仅知"独立工作空间" | 建工作空间前定 |
