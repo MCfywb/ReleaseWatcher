@@ -39,6 +39,9 @@ dotnet build D:\code\ReleaseWatcher\ReleaseWatcher.slnx -c Debug
 - 退出码 0，输出 `Build succeeded`，且每个项目的目标框架与 `MAP.md` 第五节一致。
 - 警告按项目记录；不得以 `-warnaserror` 掩盖。
 - 若报 `NETSDK1045`（SDK 不支持目标框架）→ 转 R-00 处理，不要擅自改 TFM 降级。
+- 若报 `NETSDK1064`（找不到某个包版本）→ NuGet 全局缓存可能被清空，先 `dotnet restore` 再 clean/build。实测：2026-12-06 本机 `C:\Users\<user>\.nuget\packages` 整个目录不存在，`dotnet clean` 因此失败，restore 后恢复。
+
+**验收前必做**：`dotnet clean -c Debug` 后再 `dotnet build -c Debug`，两次都要 0 error，并报告 warning 数（见 `AGENTS.md` 第七节「请求用户验收前」）。
 
 **状态**：**已执行（2026-12-06）** —— `已成功生成。0 个警告 0 个错误`。实际 TFM：Domain/Application `net11.0`，Infrastructure/App `net11.0-windows`。**仅构建通过，未做运行验证**（R-05 未执行）。
 
