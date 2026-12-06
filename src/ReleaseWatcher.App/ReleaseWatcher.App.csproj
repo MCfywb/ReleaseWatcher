@@ -11,6 +11,11 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 内嵌字体：汉仪旗黑 65简（HYQiHei 65J）。授权与分发约束见 docs/context/RISKS.md R-17 -->
+    <Resource Include="Resources\Fonts\zh-cn.ttf" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <!-- 平台基线来自 Directory.Build.props：Windows 11 24H2（10.0.26100） -->

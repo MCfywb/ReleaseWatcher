@@ -16,6 +16,9 @@ public interface IWatchListSource
 
     /// <summary>跨仓库的最近发布，供概览使用。</summary>
     IReadOnlyList<RecentRelease> GetRecentReleases(int count);
+
+    /// <summary>概览页计数。</summary>
+    OverviewStats GetStats();
 }
 
 public sealed record RecentRelease(

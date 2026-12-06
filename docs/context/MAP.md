@@ -22,14 +22,16 @@ D:/code/ReleaseWatcher/
 ├── history/README.md
 └── src/
     ├── ReleaseWatcher.App/            net11.0-windows · WPF
-    │   ├── App.xaml(.cs)              组合根：Host + DI + 主题 + 窗口；页面 DataTemplate 路由
-    │   ├── Shell/ShellWindow.xaml(.cs) 侧栏（4 项）+ 内容区
+    │   ├── App.xaml(.cs)              组合根：Host + DI + 主题 + 窗口；页面 DataTemplate 路由；启动时校验字体
+    │   ├── PlatformRequirements.cs    Windows 11 24H2 守卫
+    │   ├── Shell/ShellWindow.xaml(.cs) 自绘标题栏（WindowChrome）+ 侧栏（4 项）+ 内容区；DWM 圆角
     │   ├── Views/                     OverviewView / WatchListView / DownloadsView / SettingsView
     │   ├── ViewModels/                ShellViewModel + 4 个 PageViewModel（每页一个）
     │   ├── Data/InMemoryWatchListSource.cs  Phase 1 假数据源（替换点）
+    │   ├── Resources/Fonts/zh-cn.ttf  内嵌字体 汉仪旗黑 65简（12.0 MB）
     │   └── Themes/                    Theme.xaml（与主题无关 token）
     │                                  Theme.Light.xaml / Theme.Dark.xaml（12 个画刷）
-    │                                  Controls.xaml（列表/按钮/开关/进度条样式）
+    │                                  Controls.xaml（列表/按钮/开关/进度条/窗口按钮/分段控件）
     │                                  ThemeManager.cs（双字典切换）
     ├── ReleaseWatcher.Domain/         net11.0 · 空（Phase 2 起放实体）
     ├── ReleaseWatcher.Application/    net11.0
@@ -125,8 +127,7 @@ ReleaseWatcher.exe --(运行时读取)--> /Languages/*.toml
 
 | 版本 | 载体 | 说明 |
 |---|---|---|
-| 程序版本 | 程序集/安装包 | 发布产物命名 `ReleaseWatcher-v1.0.0-win-x64-Setup.exe`、`ReleaseWatcher-v1.0.0-win-x64-Portable.zip` |
-| 语言包版本 | 每个 TOML 的 `[meta] version` | 与程序版本**独立**演进 |
+| 程序版本 | 程序集/安装包 | 发布产物命名 `ReleaseWatcher-v1.0.0-win-x64-Setup.exe`、`ReleaseWatcher-v1.0.0-win-x64-Portable.zip` || 语言包版本 | 每个 TOML 的 `[meta] version` | 与程序版本**独立**演进 |
 | 源语言 | TOML `[meta] source_culture = "zh-CN"` | 固定 |
 | 远程语言包 | `language-manifest.toml`（`[locales.<culture>] version / file`） | Phase 9 之后，属延后项 |
 

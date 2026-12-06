@@ -20,6 +20,38 @@
             <TextBlock Text="通用" Style="{StaticResource GroupHeaderStyle}" Margin="0,8,0,8" />
 
             <Grid Style="{StaticResource SettingRowStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="主题"
+                           FontSize="{DynamicResource Font.Body}"
+                           Foreground="{DynamicResource Brush.Text.Primary}"
+                           VerticalAlignment="Center" />
+                <Border Grid.Column="1"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource Radius.Control}"
+                        Padding="2"
+                        VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource SegmentStyle}"
+                                     GroupName="Theme"
+                                     Content="跟随系统"
+                                     IsChecked="{Binding IsSystemTheme}" />
+                        <RadioButton Style="{StaticResource SegmentStyle}"
+                                     GroupName="Theme"
+                                     Content="浅色"
+                                     IsChecked="{Binding IsLightTheme}" />
+                        <RadioButton Style="{StaticResource SegmentStyle}"
+                                     GroupName="Theme"
+                                     Content="深色"
+                                     IsChecked="{Binding IsDarkTheme}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Style="{StaticResource SettingRowStyle}">
                 <CheckBox Style="{DynamicResource ToggleStyle}" Content="启动时运行" IsChecked="True" VerticalAlignment="Center" />
             </Grid>
 

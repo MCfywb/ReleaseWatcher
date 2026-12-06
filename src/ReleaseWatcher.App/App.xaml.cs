@@ -77,6 +77,8 @@ public partial class App : System.Windows.Application
             paths.DataDirectory,
             paths.DownloadDirectory);
 
+        LogFontResolution(logger);
+
         MainWindow = _host.Services.GetRequiredService<ShellWindow>();
         MainWindow.Show();
     }
@@ -85,5 +87,29 @@ public partial class App : System.Windows.Application
     {
         _host?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// 记录实际使用的字体文件地址。内嵌字体若未加载，WPF 会静默回退，
+    /// 这里用 GlyphTypeface.FontUri 作为唯一可信证据。
+    /// </summary>
+    private static void LogFontResolution(ILogger logger)
+    {
+        if (Current.Resources["Font.Family"] is not System.Windows.Media.FontFamily family)
+        {
+            logger.LogWarning("Font.Family 资源不是 FontFamily，界面将使用默认字体。");
+            return;
+        }
+
+        foreach (var typeface in family.GetTypefaces())
+        {
+            if (typeface.TryGetGlyphTypeface(out var glyphTypeface))
+            {
+                logger.LogInformation("字体解析 {Family} -> {FontUri}", family.Source, glyphTypeface.FontUri);
+                return;
+            }
+        }
+
+        logger.LogWarning("字体 {Family} 未能解析 GlyphTypeface，可能已回退到系统字体。", family.Source);
     }
 }

@@ -1,51 +1,115 @@
 <Window x:Class="ReleaseWatcher.App.Shell.ShellWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="ReleaseWatcher"
         Width="1440"
         Height="900"
         MinWidth="{DynamicResource Size.MinWindowWidth}"
         MinHeight="{DynamicResource Size.MinWindowHeight}"
+        WindowStyle="None"
+        ResizeMode="CanResize"
         FontFamily="{DynamicResource Font.Family}"
         FontSize="{DynamicResource Font.Body}"
-        Background="{DynamicResource Brush.Background}">
+        Background="{DynamicResource Brush.Background}"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="{DynamicResource Size.CaptionHeight}"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
 
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <Border Grid.Column="0" Width="{DynamicResource Size.SidebarWidth}" Background="Transparent">
-            <ListBox Margin="0,10,0,0"
-                     Style="{StaticResource NavListStyle}"
-                     ItemsSource="{Binding Pages}"
-                     SelectedItem="{Binding CurrentPage}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Glyph}"
-                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                       FontSize="{DynamicResource Font.Meta}"
-                                       Foreground="{DynamicResource Brush.Text.Secondary}"
-                                       Width="16"
-                                       VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Title}"
-                                       Margin="9,0,0,0"
-                                       FontSize="{DynamicResource Font.Body}"
-                                       Foreground="{DynamicResource Brush.Text.Primary}"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+        <!-- 标题栏：与窗口同底色，只承载拖动区与窗口按钮 -->
+        <Border Grid.Row="0"
+                Height="{DynamicResource Size.CaptionHeight}"
+                Background="Transparent">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0">
+                <Button Style="{StaticResource WindowButtonStyle}"
+                        Content="&#xE921;"
+                        ToolTip="最小化"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="OnMinimizeClick" />
+
+                <Button Style="{StaticResource WindowButtonStyle}"
+                        ToolTip="最大化"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="OnMaximizeRestoreClick">
+                    <Button.Content>
+                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="{DynamicResource Font.Micro}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="&#xE922;" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     Value="Maximized">
+                                            <Setter Property="Text" Value="&#xE923;" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button.Content>
+                </Button>
+
+                <Button Style="{StaticResource CloseButtonStyle}"
+                        Content="&#xE8BB;"
+                        ToolTip="关闭"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        Click="OnCloseClick" />
+            </StackPanel>
         </Border>
 
-        <Border Grid.Column="1"
-                Background="{DynamicResource Brush.Surface}"
-                BorderBrush="{DynamicResource Brush.Border}"
-                BorderThickness="1,0,0,0">
-            <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
-        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Width="{DynamicResource Size.SidebarWidth}" Background="Transparent">
+                <ListBox Margin="0,4,0,0"
+                         Style="{StaticResource NavListStyle}"
+                         ItemsSource="{Binding Pages}"
+                         SelectedItem="{Binding CurrentPage}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}"
+                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           FontSize="{DynamicResource Font.Meta}"
+                                           Foreground="{DynamicResource Brush.Text.Secondary}"
+                                           Width="16"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Title}"
+                                           Margin="9,0,0,0"
+                                           FontSize="{DynamicResource Font.Body}"
+                                           Foreground="{DynamicResource Brush.Text.Primary}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="{DynamicResource Brush.Surface}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1,0,0,0">
+                <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
+            </Border>
+        </Grid>
     </Grid>
 </Window>

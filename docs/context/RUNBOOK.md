@@ -120,6 +120,9 @@ dotnet run --project D:\code\ReleaseWatcher\src\ReleaseWatcher.App
 **验证**：
 
 - 主窗口出现，侧栏 4 项可切换；**必须逐页切到每个页面**（概览/检测列表/下载/设置）——XAML 资源类型错误只在页面真正渲染时才抛出，只看首页无法发现。
+- 自绘标题栏（D-54）：无系统标题栏；顶部 40px 可拖动、双击可最大化/还原；右侧三个按钮功能正常；关闭按钮悬停变红；窗口四角为圆角。
+- 最大化后不得遮挡任务栏；多显示器与不同 DPI 下窗口边界正常（见 `RISKS.md` R-18）。
+- 设置页主题三态切换立即生效（不重启），重启后保持；`%LocalAppData%\ReleaseWatcher\config.json` 中 `appearance.theme` 随之变化。
 - 控制台/日志无 `Unhandled exception`；关闭窗口后无残留进程。
 - 平台守卫：低于 Windows 11 24H2 时应在初始化前弹一行错误并退出（当前环境无法验证该分支，见 `RISKS.md` R-15）。
 

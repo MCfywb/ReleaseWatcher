@@ -41,3 +41,9 @@ public sealed record ReleaseDetail(
     string Notes,
     IReadOnlyList<AssetSummary> Assets,
     int HiddenAssetCount);
+
+/// <summary>概览页的三项计数。只放数字，标签由界面固定为名词。</summary>
+public sealed record OverviewStats(
+    int Repositories,
+    int NewReleases,
+    int ActiveDownloads);

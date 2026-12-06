@@ -9,8 +9,9 @@
         规范见 docs/plan/2026-12-06-ui-and-architecture.md 第四节。
     -->
 
-    <!-- 字体：仅 4 级字号 -->
-    <FontFamily x:Key="Font.Family">Segoe UI Variable</FontFamily>
+    <!-- 字体：内嵌 汉仪旗黑 65简（HYQiHei 65J），4 级字号。
+         必须用绝对 pack URI：主题字典位于 /Themes/ 下，相对路径会被解析到 /Themes/Resources/。 -->
+    <FontFamily x:Key="Font.Family">pack://application:,,,/ReleaseWatcher.App;component/Resources/Fonts/#HYQiHei 65J</FontFamily>
     <sys:Double x:Key="Font.Title">20</sys:Double>
     <sys:Double x:Key="Font.Body">15</sys:Double>
     <sys:Double x:Key="Font.Meta">13</sys:Double>
@@ -35,6 +36,7 @@
 
     <!-- 尺寸 -->
     <sys:Double x:Key="Size.SidebarWidth">216</sys:Double>
+    <sys:Double x:Key="Size.CaptionHeight">40</sys:Double>
     <sys:Double x:Key="Size.ToolbarHeight">52</sys:Double>
     <sys:Double x:Key="Size.RowHeight">40</sys:Double>
     <sys:Double x:Key="Size.SidebarItemHeight">32</sys:Double>

@@ -163,4 +163,10 @@ public sealed class InMemoryWatchListSource : IWatchListSource
 
     public IReadOnlyList<RecentRelease> GetRecentReleases(int count) =>
         _recent.Take(count).ToList();
+
+    public OverviewStats GetStats() =>
+        new(
+            Repositories: _repositories.Count,
+            NewReleases: _repositories.Count(r => r.State == RepositoryState.NewRelease),
+            ActiveDownloads: 1);
 }

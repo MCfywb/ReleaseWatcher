@@ -21,6 +21,7 @@
 | 2026-12-06 | UI 简化提案的三项答复（记录于本表） | 取消概览页：**不采纳**（保留页面，仅按 D-44 删统计卡）；数据访问方案：先解释再选，随后选定 Dapper + 手写 SQL（D-50）；LocalizationGenerator：**需要时再做**（D-47） | `DECISIONS.md` D-47/D-48/D-50、计划第 8 节 |
 | 2026-12-06 | Phase 1 界面落地（记录于本表） | 侧栏 4 项 + 概览 + 检测列表三栏/详情/Assets + 下载 + 设置，全部静态假数据；控件样式与 token 收敛到 `Theme*.xaml` + `Controls.xaml`。系统主题改读注册表（D-51）。启动冒烟通过：`外观已应用：System（深色=True）`、路径为 `%LocalAppData%\ReleaseWatcher` 与 `Downloads`、窗口出现、进程已关闭。视觉验收与设置持久化未做（R-14） | `MAP.md` 第一节、`RUNBOOK.md` R-05、计划「Phase 1」执行记录 |
 | 2026-12-06 | 平台基线锁定 Windows 11 24H2+（记录于本表） | 用户要求整个项目仅支持 Win11 24H2（10.0.26100）及以上。新增 `Directory.Build.props` 单点定义 `WindowsPlatformVersion`，四个项目 TFM 统一为 `net11.0-windows10.0.26100.0` 并设同值 `SupportedOSPlatformVersion`；新增启动守卫 `PlatformRequirements`（低于基线弹一行错误、退出码 1）。同日修复 R-16：控件模板把 double 当 `CornerRadius`，只在设置页渲染时崩溃；由此确立「界面冒烟必须逐页切换」规则 | `DECISIONS.md` D-52、`AGENTS.md` 第七/八节、`MAP.md` 第一节、`RUNBOOK.md` R-01/R-05、`RISKS.md` R-15/R-16 |
+| 2026-12-06 | 用户全部验收 + 标题栏/主题/统计/字体四项（记录于本表） | 用户确认全部验收。按新要求：自绘标题栏与窗口同底色、右侧自绘窗口按钮、DWM 圆角（D-54）；设置页主题三态切换即时生效并写 config.json（D-56）；概览恢复统计为「数字+名词」三段无卡片（D-53，部分取代 D-48）；内嵌汉仪旗黑 65简，`Font.Family` 用绝对 pack URI（D-55）。踩坑记录：相对 URI 在 `/Themes/` 字典内被解析成 `/Themes/Resources/…` 导致字体静默回退，改用绝对 pack URI 后 `FontUri` 指向 zh-cn.ttf | `DECISIONS.md` D-53/D-54/D-55/D-56、`RISKS.md` R-17/R-18、`RUNBOOK.md` R-05、`MAP.md` 第一节 |
 
 ---
 

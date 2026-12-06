@@ -3,7 +3,45 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <ItemsControl ItemsSource="{Binding Recent}" Margin="24,12,24,0" Focusable="False">
+        <StackPanel>
+
+            <!-- 统计：数字 + 名词，无卡片、无图标、无彩色 -->
+            <StackPanel Orientation="Horizontal" Margin="24,20,24,12">
+                <StackPanel Margin="0,0,32,0">
+                    <TextBlock Text="{Binding Stats.Repositories}"
+                               FontSize="{DynamicResource Font.Title}"
+                               FontWeight="{DynamicResource Weight.Semibold}"
+                               Foreground="{DynamicResource Brush.Text.Primary}" />
+                    <TextBlock Text="监控"
+                               Margin="0,2,0,0"
+                               FontSize="{DynamicResource Font.Meta}"
+                               Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </StackPanel>
+
+                <StackPanel Margin="0,0,32,0">
+                    <TextBlock Text="{Binding Stats.NewReleases}"
+                               FontSize="{DynamicResource Font.Title}"
+                               FontWeight="{DynamicResource Weight.Semibold}"
+                               Foreground="{DynamicResource Brush.Text.Primary}" />
+                    <TextBlock Text="新版本"
+                               Margin="0,2,0,0"
+                               FontSize="{DynamicResource Font.Meta}"
+                               Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Text="{Binding Stats.ActiveDownloads}"
+                               FontSize="{DynamicResource Font.Title}"
+                               FontWeight="{DynamicResource Weight.Semibold}"
+                               Foreground="{DynamicResource Brush.Text.Primary}" />
+                    <TextBlock Text="下载中"
+                               Margin="0,2,0,0"
+                               FontSize="{DynamicResource Font.Meta}"
+                               Foreground="{DynamicResource Brush.Text.Secondary}" />
+                </StackPanel>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Recent}" Margin="24,0,24,0" Focusable="False">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Height="{DynamicResource Size.RowHeight}"
@@ -65,6 +103,8 @@
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ItemsControl>
+
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -16,6 +16,10 @@
 | D-01 | GUI 用 **WPF**，运行时 **.NET 11**（2026-12-06 由 .NET 10 升级；未来只向上升级 .NET） | 原生 Windows 桌面、长期可维护；本机已装 SDK 11.0.100，与目标一致，避免额外安装 | **不考虑** Tauri / WinUI 3 / Flutter / Electron 迁移。TFM 用 `net11.0-windows` | F§1 + 用户决定 2026-12-06 |
 | D-51 | 系统主题（"跟随系统"）读注册表 `HKCU\...\Themes\Personalize\AppsUseLightTheme`：0 为深色，缺失按浅色 | 用户选定；官方支持路径，`net11.0-windows` 下无需额外包（实测构建通过） | `ISystemTheme` 接口在 Application，`SystemThemeProbe` 在 Infrastructure；App 层不得直接碰注册表 | 用户决定 2026-12-06 |
 | D-52 | **平台基线：仅支持 Windows 11 24H2（10.0.26100）及以上**。四个项目 TFM 统一为 `net11.0-windows10.0.26100.0`；TFM 版本号只在 `Directory.Build.props` 的 `WindowsPlatformVersion` 定义一次；运行时由 `PlatformRequirements` 守卫，低于 24H2 弹一行错误后退出（code 1） | 用户指示：统一限制运行平台。集中定义避免四处漂移；Domain/Application 也绑定 Windows TFM，换取全项目 API 面一致（代价：失去跨平台复用，本项目不需要） | 安装包需设 Inno `MinVersion=10.0.26100`（Phase 9）；低于该版本的机器不做支持与验证 | 用户指示 2026-12-06 |
+| D-53 | **概览恢复统计**：顶部一行三段「数字 + 名词」（监控 / 新版本 / 下载中），**不用卡片、图标、彩色块**。取代 D-48 中"删除统计"的部分，D-48 的"保留概览页"仍然有效 | 用户要求加统计；同时守住 D-44 的"无次要标签"——数字必须配名词才可读，故保留最短名词，去掉形容与说明 | 数字来自 `IWatchListSource.GetStats()`（Phase 2 换真实查询） | 用户指示 2026-12-06 |
+| D-54 | **自绘标题栏**：`WindowStyle=None` + `WindowChrome`（CaptionHeight 40 = `Size.CaptionHeight`，ResizeBorderThickness 6，GlassFrameThickness 0），标题栏与窗口同底色、无标题文字，右侧自绘最小化/最大化/关闭；窗口圆角交 DWM（`DWMWA_WINDOW_CORNER_PREFERENCE=2`） | 用户要求"标题栏透明、与窗口融为一体"；App 名已在任务栏与窗口 Title，标题栏内不再重复 | 按钮需 `WindowChrome.IsHitTestVisibleInChrome=True`；拖动/双击最大化由 CaptionHeight 提供 | 用户指示 2026-12-06 |
+| D-55 | **内嵌字体 汉仪旗黑 65简（HYQiHei 65J）**，`Resources/Fonts/zh-cn.ttf` 以 `<Resource>` 嵌入，`Font.Family` 用**绝对 pack URI**（主题字典在 `/Themes/` 下，相对路径会解析到 `/Themes/Resources/` 而静默回退） | 用户指定字体；绝对 URI 是唯一稳定写法，启动日志用 `GlyphTypeface.FontUri` 验证 | 商用字体授权见 `RISKS.md` R-17；字体回退不再依赖系统字体 | 用户指示 2026-12-06 |
+| D-56 | **设置页主题切换**：三态分段（跟随系统/浅色/深色），选中即调 `ThemeManager.Apply` 并写回 `config.json` | 用户要求；顺带把主题做成唯一已持久化的设置（R-14 仍有其余控件未接线） | 其余设置项仍为静态，不得视为已生效 | 用户指示 2026-12-06 |
 | D-02 | 单解决方案内 **4 个项目**：App / Domain / Application / Infrastructure，**不再过度拆分** | 边界够用即可，避免项目爆炸 | 新增项目需明确理由并记入本文 | F§28、F§58 |
 | D-03 | 依赖注入与宿主用 `Microsoft.Extensions.Hosting`，MVVM 用 `CommunityToolkit.Mvvm` | 生态标准、与 DI/Logging/Config 一致 | — | F§76 |
 | D-04 | 持久化用 **SQLite**；表最少 6 张：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | 单机轻量、无需服务端 | 语言偏好并入 `settings`，第一版不单独建表 | U§38 |
@@ -101,7 +105,7 @@
 | D-39 | 技术信息（ETag、Rate Limit、RPC 等）收进「高级/诊断」，Dashboard 只呈现数量与最近事件 | 内容优先 | — | U§62 |
 | D-44 | **文案极简原则**：删除口号、说明句、次要标签；控件必须自解释；若某页面必须依赖这些元素才能被理解，则**重做布局**，不补文案 | 用户指示；界面文字越少，扫读越快、维护成本越低 | 界面文字只允许四类：导航名 / 控件名 / 数据 / 一行错误。与原文 U§16–17、§20、§21 等"带描述"条款冲突处，按 `docs/plan/2026-12-06-ui-and-architecture.md` 第 7 节逐条登记替代 | 用户指示 2026-12-06 |
 | D-46 | 主题切换用**双字典替换**（`Theme.Light.xaml` / `Theme.Dark.xaml` 键名一致，运行时替换 MergedDictionaries），不用 `ThemeDictionaries` | WPF 不提供 `ThemeDictionaries`（编译报 MC3074），该机制属 UWP/WinUI | 控件必须用 `DynamicResource` 引用画刷，切换才即时生效；`System`（跟随系统）探测尚未实现，暂按浅色并记录日志 | Phase 0 实测，2026-12-06 |
-| D-48 | **保留「概览」页**，一级导航仍为四项（概览 / 检测列表 / 下载 / 设置）；但按 D-44 去掉三张「标签+数字」统计卡，页面内容改为最近发布列表，计数进侧栏 | 用户不采纳取消该页的提案；但统计卡的标签属 D-44 明令删除的次要标签 | 页面保留，视觉按 D-44 重做；不涉及数据模型与查询变更 | 用户决定 2026-12-06 + D-44 |
+| D-48 | **保留「概览」页**，一级导航仍为四项（概览 / 检测列表 / 下载 / 设置）；但按 D-44 去掉三张「标签+数字」统计卡，页面内容改为最近发布列表，计数进侧栏 | 用户不采纳取消该页的提案；但统计卡的标签属 D-44 明令删除的次要标签 | 页面保留，视觉按 D-44 重做；不涉及数据模型与查询变更。**统计部分已由 D-53 取代**（用户 2026-12-06 要求加回，改为数字+名词三段） | 用户决定 2026-12-06 + D-44 |
 | D-49 | 采纳计划中的工程决定：删 Commands/Queries 与 MediatR 式分发、按垂直切片施工、层级只用字号/字重/留白、每屏至多一个 accent 主操作、侧栏无品牌字样、空状态=空白+按钮、状态用点+字重、设置 9 组并 4 组、视觉值集中到 `Theme.xaml`、深浅色同一套 token、单 Window + DataTemplate 路由、每页一个 VM、UI 不直接 new HttpClient/Process、Phase 1 用假数据经 DI 替换 | 减少仪式与返工面 | 详见 `docs/plan/2026-12-06-ui-and-architecture.md` 第 2 节；用户未否决，2026-12-06 | 计划文件 + 用户默认采纳 |
 
 ---
