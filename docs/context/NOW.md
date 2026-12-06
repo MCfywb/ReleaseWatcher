@@ -1,6 +1,6 @@
 # NOW.md — 当前状态
 
-- 更新时间：2026-12-06（第五轮：Phase 1 界面落地，启动冒烟通过）
+- 更新时间：2026-12-06（第六轮：平台基线锁定 Windows 11 24H2+，并修复一处只在设置页暴露的运行时崩溃）
 - 更新人：AI 协作会话
 - 核验范围：仓库内容、git 状态、本机 .NET SDK 列表。**未核验**：任何代码可编译性（尚无代码）。
 
@@ -18,7 +18,9 @@
 
 **已完成（第五轮）**：系统主题改读注册表（D-51）；**Phase 1 四个页面与路由已落地**（侧栏 4 项 + 概览 + 检测列表三栏/详情/Assets + 下载 + 设置），含控件样式与假数据源；**启动冒烟通过**（窗口出现、深浅色按系统应用、路径正确、进程已关闭）。
 
-**下一目标**：人工视觉验收（计划第 6 节）→ 设置页控件持久化 → 概览/列表的空态、错误态补齐。
+**已完成（第六轮）**：平台基线锁定 **Windows 11 24H2（10.0.26100）及以上**（D-52）：`Directory.Build.props` 单点定义、四个项目 TFM 统一为 `net11.0-windows10.0.26100.0`、启动前 `PlatformRequirements` 守卫；同时修复 R-16（控件模板把 double 当 `CornerRadius`，仅设置页渲染时崩溃）。
+
+**下一目标**：人工视觉验收（计划第 6 节，注意需逐页切换）→ 设置页控件持久化 → 空态/错误态补齐。
 
 ---
 
@@ -28,17 +30,17 @@
 |---|---|---|
 | 仓库 | 已初始化，分支 `main`，远程 `github.com/MCfywb/ReleaseWatcher` | `git log --oneline` |
 | 代码 | Phase 0 骨架 + Phase 1 四页界面（静态假数据） | `MAP.md` 第一节 |
-| 构建 | **已执行，通过**：clean（Debug/Release）0 警告 0 错误；Release 全量 build 0 警告 0 错误（9 秒） | `dotnet clean` + `dotnet build -c Release`（2026-12-06） |
-| 可运行产物 | `src/ReleaseWatcher.App/bin/Release/net11.0-windows/ReleaseWatcher.App.exe`（74240 字节），已直接启动验证：窗口出现、日志正常、进程已关闭 | `RUNBOOK.md` R-01 产物表 |
-| 运行验证 | **启动冒烟通过**：窗口出现、主题按系统应用、路径正确、进程已关闭 | `RUNBOOK.md` R-05 |
+| 构建 | **已执行，通过**：clean（Debug/Release）0 警告 0 错误；Release 全量 build 0 警告 0 错误（5 秒） | `dotnet clean` + `dotnet build -c Release`（2026-12-06） |
+| 可运行产物 | `src/ReleaseWatcher.App/bin/Release/net11.0-windows10.0.26100.0/ReleaseWatcher.App.exe`（74240 字节）；直接启动验证：窗口出现、日志 `平台基线 … 满足=True`、无异常、进程已关闭 | `RUNBOOK.md` R-01 产物表 |
+| 运行验证 | **启动冒烟通过**；四个页面均已渲染过（含设置页），无未处理异常 | `RUNBOOK.md` R-05 |
 | 视觉验收 | **未执行**（未做两档窗口、深浅色逐控件、Tab 顺序、三态检查） | 计划第 6 节 |
 | 测试 | **未执行**。无测试项目 | — |
 | 文档层 | 9 个文件 + 计划 1 个 | `PROJECT_INDEX.md` 第三节 |
 | 需求输入 | 两份冻结文档已迁入 `docs/context/source/` | 与原件逐字节一致（40502 / 41914 字节） |
 | .NET SDK | `11.0.100`，与 .NET 11 基线一致 | `dotnet --list-sdks` |
-| 技术基线 | .NET 11，App/Infrastructure `net11.0-windows`，Domain/Application `net11.0` | 构建输出 + `DECISIONS.md` D-01 |
+| 技术基线 | .NET 11；**四个项目 TFM 统一 `net11.0-windows10.0.26100.0`**（Win11 24H2+，版本来自 `Directory.Build.props`） | 构建输出 + `DECISIONS.md` D-01/D-52 |
 | 第三方包 | `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm` 8.4.2（均在 App） | `dotnet add package` 输出 |
-| OS | Windows 11（内核 10.0.26300） | `cmd /c ver` |
+| OS | Windows 11（内核 10.0.26300），满足 24H2 基线 | `cmd /c ver` + 启动日志 |
 
 ### 本轮实测偏差（与计划不符之处）
 
@@ -46,6 +48,7 @@
 |---|---|---|
 | `Theme.xaml` 用 `ThemeDictionaries` 承载深浅色 | 拆为 `Theme.Light.xaml` / `Theme.Dark.xaml` + `ThemeManager` 运行时替换 | WPF 无 `ThemeDictionaries`（编译报 MC3074），见 D-46 |
 | Infrastructure 显式引用 `Microsoft.Extensions.Logging.Abstractions` | 已移除 | 框架隐式提供，显式引用触发 NU1510 |
+| 控件模板圆角用 `Space.4` | 改用 `Radius.Small` | 类型不匹配：`CornerRadius` 收到 double，只在设置页渲染时崩溃（R-16，已修） |
 
 ---
 
@@ -83,8 +86,9 @@ dotnet --list-sdks
 ## 六、待核实清单
 
 - 待核实：项目最终工作目录是否固定在 `D:/code/ReleaseWatcher`（源文档示例为 `D:\Development\ReleaseWatcher`）。
-- ~~待核实：`.NET 11` 基线首次构建结果~~ —— **已核实**：构建通过（0 警告 0 错误）；运行验证仍未执行。
-- 待核实：本地代理 `127.0.0.1:7897` 的可用性（仅首次 push 时验证，失败需如实上报）。
+- ~~待核实：`.NET 11` 基线首次构建结果~~ —— **已核实**：构建通过（0 警告 0 错误）；`net11.0-windows10.0.26100.0` 同样通过。
+- 待核实：平台守卫的拒绝分支（< Windows 11 24H2）未在真实低版本系统上验证（`RISKS.md` R-15）。
+- 待核实：本地代理 `127.0.0.1:7897` 的可用性（仅 push 时验证，失败需如实上报）。
 - 待核实：GitHub Token 的安全存储实现方式（DPAPI 用户范围 vs Credential Manager），源文档仅给"等机制"。
 - ~~待核实：Portable 判定方式~~ —— **已定**：程序目录存在 `ReleaseWatcher.portable` 标记文件（D-45）。
 - 待核实：系统主题（跟随 Windows）探测方式（注册表包 vs uxtheme P/Invoke），Phase 1 前定。

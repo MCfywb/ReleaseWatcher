@@ -49,10 +49,12 @@ D:/code/ReleaseWatcher/
 
 | 项目 | TFM | 引用 | 包 |
 |---|---|---|---|
-| App | `net11.0-windows` | Application、Domain、Infrastructure | `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm` 8.4.2 |
-| Application | `net11.0` | Domain | 无 |
-| Domain | `net11.0` | 无 | 无 |
-| Infrastructure | `net11.0-windows` | Application、Domain | 无（`Microsoft.Extensions.Logging.Abstractions` 由框架隐式提供，显式引用会触发 NU1510，已移除） |
+| App | `net11.0-windows10.0.26100.0` | Application、Domain、Infrastructure | `Microsoft.Extensions.Hosting`、`CommunityToolkit.Mvvm` 8.4.2 |
+| Application | `net11.0-windows10.0.26100.0` | Domain | 无 |
+| Domain | `net11.0-windows10.0.26100.0` | 无 | 无 |
+| Infrastructure | `net11.0-windows10.0.26100.0` | Application、Domain | 无（`Microsoft.Extensions.Logging.Abstractions` 由框架隐式提供，显式引用会触发 NU1510，已移除） |
+
+四个项目的 TFM 都引用 `Directory.Build.props` 的 `WindowsPlatformVersion`（当前 `10.0.26100.0`），**改一处即全局生效**；同时设 `SupportedOSPlatformVersion` 为同一值。平台基线决策见 `DECISIONS.md` D-52。
 
 依赖方向：`App → Application → Domain`，`Infrastructure → Application/Domain`；`App` 仅在组合根接触 `Infrastructure` 的具体类型。
 
@@ -134,7 +136,9 @@ ReleaseWatcher.exe --(运行时读取)--> /Languages/*.toml
 
 | 项 | 值 | 来源 |
 |---|---|---|
-| 目标框架 | `net11.0-windows`（App）；Generator 同基线或按建项时确认 | DECISIONS D-01（2026-12-06 由 .NET 10 升级） |
+| 目标框架 | `net11.0-windows10.0.26100.0`（四个项目一致，版本号来自 `Directory.Build.props`） | DECISIONS D-01 / D-52 |
+| 最低系统 | **Windows 11 24H2（10.0.26100）**，仅 x64 验证 | D-52 |
+| 平台守卫 | 启动最先执行 `OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100)`；不满足则一行错误 + 退出码 1 | `src/ReleaseWatcher.App/PlatformRequirements.cs` |
 | 平台 | `win-x64`（ARM64 延后） | 第六十、六十七节 |
 | 部署方式 | Self-contained | 第六十七、七十六节 |
 | 安装包 | Inno Setup | 第六十七节 |
@@ -143,7 +147,7 @@ ReleaseWatcher.exe --(运行时读取)--> /Languages/*.toml
 | 数据库 | SQLite，表：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | UI 文档第三十八节 |
 | 密钥 | GitHub Token **不入** `config.json`，走 Windows 安全存储 | 第六、三十九节 |
 
-§ 已核验（2026-12-06）：本机 `dotnet --list-sdks` 为 `11.0.100 [C:\Program Files\dotnet\sdk]`，**与 .NET 11 基线一致**。实际构建尚未执行，`net11.0-windows` 可编译性待 `RUNBOOK.md` R-01 验证。
+§ 已核验（2026-12-06）：本机 `dotnet --list-sdks` 为 `11.0.100`，运行时 `Microsoft.WindowsDesktop.App 11.0.0` 存在；系统 `10.0.26300`（Windows 11 25H2 级别）满足 24H2 基线，`net11.0-windows10.0.26100.0` 构建与启动均已实测。
 
 ---
 

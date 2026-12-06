@@ -44,6 +44,7 @@ Windows 原生 GitHub Release 监控 / 管理 / 下载工具。用户添加 GitH
 | 做 Localization Generator（扫描/合并/obsolete/校验） | `source/feasibility-analysis.md` 第五十七、六十至六十四节 | `source/development-plan-ui.md` 第四十三至四十六节 |
 | 排开发顺序 / 判断 MVP 边界 | `source/feasibility-analysis.md` 第八十一节 | `source/development-plan-ui.md` 第五十至六十、六十六、六十七节 |
 | 准备开工、确认本次施工范围与顺序 | `docs/plan/2026-12-06-ui-and-architecture.md` | 该文件第 2 节决策清单、第 7 节冲突登记 |
+| 改目标框架 / 平台基线 / 最低系统版本 | `Directory.Build.props`（`WindowsPlatformVersion`） | `DECISIONS.md` D-52、`MAP.md` 第五节 |
 | 改主题 token、路径布局、配置结构 | `src/ReleaseWatcher.App/Themes/`、`src/ReleaseWatcher.Infrastructure/Paths/` | `docs/context/MAP.md`、`DECISIONS.md` D-45/D-46 |
 | 查历史决定与归档材料 | `history/README.md` | 对应归档文件 |
 

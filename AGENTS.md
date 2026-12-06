@@ -111,19 +111,21 @@ Windows 原生 GitHub Release 监控、Release 管理与下载工具：WPF + .NE
 
 1. 必须先执行一次 `dotnet clean` 再 `dotnet build -c Release`，不得用增量构建结果代替。
 2. **"build 一次"指产出用户可直接双击运行的二进制产物**，不是"编译通过"这一结论。验收说明必须给出：
-   - 可执行文件的**绝对路径**（如 `src/ReleaseWatcher.App/bin/Release/net11.0-windows/ReleaseWatcher.App.exe`）
+   - 可执行文件的**绝对路径**（如 `src/ReleaseWatcher.App/bin/Release/net11.0-windows10.0.26100.0/ReleaseWatcher.App.exe`）
    - 文件是否存在、大小
    - 该 exe **被实际直接启动过**的证据（进程/窗口标题），且启动后已关闭，无残留
    - warning/error 数、各项目 TFM、构建耗时
 3. 若构建失败或存在 warning、或 exe 无法独立启动，不得请求验收，先修或如实说明原因。
 4. 不得用 `dotnet run` 代替对产物 exe 的验证——用户双击运行的是 exe，两者启动上下文不同。
-5. 报告中必须同时列出「未验证项」，不得让用户以为全部功能已验证。
-6. 同时保留一份 Debug 构建时，须说明两个路径的关系，避免用户运行错版本。
+5. **界面改动的冒烟必须逐页切换**（概览/检测列表/下载/设置）。XAML 资源类型错误只在页面真正渲染时抛出，只看首页会漏（实证：R-16 的 `CornerRadius` 崩溃）。
+6. 报告中必须同时列出「未验证项」，不得让用户以为全部功能已验证。
+7. 同时保留一份 Debug 构建时，须说明两个路径的关系，避免用户运行错版本。
 
 ---
 
 ## 八、不可越界的架构约定（摘要，详见 DECISIONS）
 
+- **平台基线：仅 Windows 11 24H2（10.0.26100）及以上**。TFM 版本号只在 `Directory.Build.props` 的 `WindowsPlatformVersion` 定义；`SupportedOSPlatformVersion` 同值；启动前由 `PlatformRequirements` 守卫。改基线只改那一处，不得逐项目手改（D-52）。
 - `ReleaseWatcher` 与 `ReleaseWatcher.LocalizationGenerator` 是**两个独立工作空间**，后者单向扫描前者并写入 `localization/`；前者**不得反向引用** Generator，也不得把 Roslyn / TOML / 扫描器依赖带进主程序。
 - i18n 的 Source Key 是**中文原文**，不是人造 key；仅在语义冲突时使用 `Context`。
 - 下载引擎必须是**外部 aria2c**（External / Managed 两种模式），安装包与 Portable 均不内置 aria2。

@@ -1,0 +1,13 @@
+<Project>
+
+  <!--
+    平台基线唯一来源：Windows 11 24H2 = 10.0.26100。
+    修改此值即对全部项目生效（TFM 与 SupportedOSPlatformVersion 均引用它）。
+    决策见 docs/context/DECISIONS.md D-52。
+  -->
+  <PropertyGroup>
+    <WindowsPlatformVersion>10.0.26100.0</WindowsPlatformVersion>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>

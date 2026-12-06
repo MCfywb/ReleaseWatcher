@@ -20,12 +20,13 @@
 | 2026-12-06 | Phase 0 骨架落地（记录于本表） | 建立 `ReleaseWatcher.slnx` 与 4 个项目、Host/DI 组合根、主题 token（双字典）、`IAppPaths`、`config.json` 读写；首次构建 0 警告 0 错误。实测修正两处计划偏差：WPF 不支持 `ThemeDictionaries`（改双字典替换）、日志抽象包由框架隐式提供（移除显式引用）。运行验证未执行 | `MAP.md` 第一节、`RUNBOOK.md` R-01、`DECISIONS.md` D-45/D-46、`docs/plan/2026-12-06-ui-and-architecture.md` 执行记录 |
 | 2026-12-06 | UI 简化提案的三项答复（记录于本表） | 取消概览页：**不采纳**（保留页面，仅按 D-44 删统计卡）；数据访问方案：先解释再选，随后选定 Dapper + 手写 SQL（D-50）；LocalizationGenerator：**需要时再做**（D-47） | `DECISIONS.md` D-47/D-48/D-50、计划第 8 节 |
 | 2026-12-06 | Phase 1 界面落地（记录于本表） | 侧栏 4 项 + 概览 + 检测列表三栏/详情/Assets + 下载 + 设置，全部静态假数据；控件样式与 token 收敛到 `Theme*.xaml` + `Controls.xaml`。系统主题改读注册表（D-51）。启动冒烟通过：`外观已应用：System（深色=True）`、路径为 `%LocalAppData%\ReleaseWatcher` 与 `Downloads`、窗口出现、进程已关闭。视觉验收与设置持久化未做（R-14） | `MAP.md` 第一节、`RUNBOOK.md` R-05、计划「Phase 1」执行记录 |
+| 2026-12-06 | 平台基线锁定 Windows 11 24H2+（记录于本表） | 用户要求整个项目仅支持 Win11 24H2（10.0.26100）及以上。新增 `Directory.Build.props` 单点定义 `WindowsPlatformVersion`，四个项目 TFM 统一为 `net11.0-windows10.0.26100.0` 并设同值 `SupportedOSPlatformVersion`；新增启动守卫 `PlatformRequirements`（低于基线弹一行错误、退出码 1）。同日修复 R-16：控件模板把 double 当 `CornerRadius`，只在设置页渲染时崩溃；由此确立「界面冒烟必须逐页切换」规则 | `DECISIONS.md` D-52、`AGENTS.md` 第七/八节、`MAP.md` 第一节、`RUNBOOK.md` R-01/R-05、`RISKS.md` R-15/R-16 |
 
 ---
 
 ## 归档候选（未来可能产生）
 
 - 需求文档修订（`source/` 换版）
-- 技术基线调整（如 TFM 由 `net11.0-windows` 再变更）
+- 技术基线调整（如 TFM 由 `net11.0-windows10.0.26100.0` 再变更）
 - 架构边界调整（如 Generator 并入主解决方案）
 - 已放弃的功能方向与其原因的完整说明

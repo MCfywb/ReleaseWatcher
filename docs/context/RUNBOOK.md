@@ -20,9 +20,9 @@ dotnet --list-sdks
 git -C D:\code\ReleaseWatcher status --short
 ```
 
-**验证**：`--list-sdks` 输出包含可构建 `net11.0-windows` 的 SDK。
+**验证**：`--list-sdks` 输出包含可构建 `net11.0-windows10.0.26100.0` 的 SDK；系统版本 ≥ `10.0.26100`。
 
-**已知结果（2026-12-06）**：`11.0.100` —— 与 .NET 11 基线一致，环境前置条件满足。构建本身仍未执行，见 R-01。
+**已知结果（2026-12-06）**：SDK `11.0.100`，运行时 `Microsoft.WindowsDesktop.App 11.0.0`，系统 `10.0.26300`（满足 24H2 基线）。
 
 ---
 
@@ -47,12 +47,13 @@ dotnet build D:\code\ReleaseWatcher\ReleaseWatcher.slnx -c Debug
 
 | 配置 | exe 路径（相对仓库根） | 用途 |
 |---|---|---|
-| Release | `src/ReleaseWatcher.App/bin/Release/net11.0-windows/ReleaseWatcher.App.exe` | **用户验收运行这一份** |
-| Debug | `src/ReleaseWatcher.App/bin/Debug/net11.0-windows/ReleaseWatcher.App.exe` | 本地调试 |
+| Release | `src/ReleaseWatcher.App/bin/Release/net11.0-windows10.0.26100.0/ReleaseWatcher.App.exe` | **用户验收运行这一份** |
+| Debug | `src/ReleaseWatcher.App/bin/Debug/net11.0-windows10.0.26100.0/ReleaseWatcher.App.exe` | 本地调试 |
 
-- 均为 framework-dependent，需要本机 `.NET 11` 运行时；Desktop 运行时 `Microsoft.WindowsDesktop.App 11.0.0` 已确认存在。
+- 均为 framework-dependent，需要本机 `.NET 11` 运行时 + **Windows 11 24H2（10.0.26100）及以上**。
 - 验证方式：直接双击/命令行启动该 exe（不是 `dotnet run`），确认窗口出现、无崩溃，结束后关闭进程。
-- 实测记录 2026-12-06：Release 产物 74240 字节，直接启动后进程 `ReleaseWatcher.App`、窗口标题 `ReleaseWatcher`、日志 `外观已应用：System（深色=False）`，随后进程已关闭。
+- 低于 24H2 的系统会先弹一行「需要 Windows 11 24H2（10.0.26100）或更高版本。」然后退出（退出码 1），这是预期行为。
+- 实测记录 2026-12-06：系统 `10.0.26300`，日志 `平台基线 需要>=10.0.26100 当前=10.0.26300.0 满足=True`；窗口出现、四个页面均可渲染（逐页验证过设置页）、进程已关闭。
 
 **状态**：**已执行（2026-12-06）** —— `已成功生成。0 个警告 0 个错误`。实际 TFM：Domain/Application `net11.0`，Infrastructure/App `net11.0-windows`。**仅构建通过，未做运行验证**（R-05 未执行）。
 
@@ -116,7 +117,11 @@ LocalizationGenerator.exe validate
 dotnet run --project D:\code\ReleaseWatcher\src\ReleaseWatcher.App
 ```
 
-**验证**：主窗口按 `source/development-plan-ui.md` 第四节布局呈现（Sidebar 220–250、Toolbar 56–64、Content padding 28–32/24–32）；语言切换后 UI 自动刷新且不重启。
+**验证**：
+
+- 主窗口出现，侧栏 4 项可切换；**必须逐页切到每个页面**（概览/检测列表/下载/设置）——XAML 资源类型错误只在页面真正渲染时才抛出，只看首页无法发现。
+- 控制台/日志无 `Unhandled exception`；关闭窗口后无残留进程。
+- 平台守卫：低于 Windows 11 24H2 时应在初始化前弹一行错误并退出（当前环境无法验证该分支，见 `RISKS.md` R-15）。
 
 **收尾（强制）**：调试结束必须关闭进程，不遗留后台 WPF 进程或 aria2c 进程。
 
@@ -171,6 +176,7 @@ Get-FileHash .\ReleaseWatcher-v<version>-win-x64-Portable.zip -Algorithm SHA256
 | `Languages\` 可读 | 是 | 是 |
 | 下载文件目录 | Known Folder Downloads | 同左 |
 | 安装包/压缩包内无 aria2 | 是 | 是 |
+| **安装包最低系统** | Inno Setup 脚本须设 `MinVersion=10.0.26100`（对应 D-52） | 压缩包 README 或启动守卫兜底 |
 
 **状态**：未执行；Inno 脚本与签名均不存在。
 

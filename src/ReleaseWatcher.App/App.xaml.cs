@@ -27,6 +27,18 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        // 平台守卫必须最先执行：低于 Windows 11 24H2 时不做任何初始化。
+        if (!PlatformRequirements.IsSupported())
+        {
+            MessageBox.Show(
+                PlatformRequirements.RequirementText,
+                "ReleaseWatcher",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
+
         var paths = new AppPathProvider(AppContext.BaseDirectory);
         paths.EnsureDirectories();
 
@@ -54,6 +66,11 @@ public partial class App : System.Windows.Application
         _host.Services.GetRequiredService<ThemeManager>().Apply(config.Appearance.Theme);
 
         var logger = _host.Services.GetRequiredService<ILoggerFactory>().CreateLogger<App>();
+        logger.LogInformation(
+            "平台基线 需要>={Minimum} 当前={Current} 满足={Supported}",
+            PlatformRequirements.MinimumVersionText,
+            PlatformRequirements.CurrentVersion,
+            PlatformRequirements.IsSupported());
         logger.LogInformation(
             "启动完成 IsPortable={IsPortable} DataDirectory={DataDirectory} DownloadDirectory={DownloadDirectory}",
             paths.IsPortable,

@@ -27,7 +27,8 @@
     <sys:Double x:Key="Space.24">24</sys:Double>
     <sys:Double x:Key="Space.32">32</sys:Double>
 
-    <!-- 圆角：3 级 -->
+    <!-- 圆角：4 级 -->
+    <CornerRadius x:Key="Radius.Small">4</CornerRadius>
     <CornerRadius x:Key="Radius.Selection">6</CornerRadius>
     <CornerRadius x:Key="Radius.Control">8</CornerRadius>
     <CornerRadius x:Key="Radius.Dialog">10</CornerRadius>

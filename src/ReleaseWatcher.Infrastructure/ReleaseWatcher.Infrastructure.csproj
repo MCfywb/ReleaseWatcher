@@ -6,7 +6,9 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- 平台基线来自 Directory.Build.props：Windows 11 24H2（10.0.26100） -->
+    <TargetFramework>net11.0-windows$(WindowsPlatformVersion)</TargetFramework>
+    <SupportedOSPlatformVersion>$(WindowsPlatformVersion)</SupportedOSPlatformVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

@@ -155,7 +155,7 @@
                                 Background="{DynamicResource Brush.Surface}"
                                 BorderBrush="{DynamicResource Brush.Border}"
                                 BorderThickness="1"
-                                CornerRadius="{DynamicResource Space.4}"
+                                CornerRadius="{DynamicResource Radius.Small}"
                                 VerticalAlignment="Center">
                             <TextBlock x:Name="Check"
                                        Text="&#xE73E;"

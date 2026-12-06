@@ -15,6 +15,7 @@
 |---|---|---|---|---|
 | D-01 | GUI 用 **WPF**，运行时 **.NET 11**（2026-12-06 由 .NET 10 升级；未来只向上升级 .NET） | 原生 Windows 桌面、长期可维护；本机已装 SDK 11.0.100，与目标一致，避免额外安装 | **不考虑** Tauri / WinUI 3 / Flutter / Electron 迁移。TFM 用 `net11.0-windows` | F§1 + 用户决定 2026-12-06 |
 | D-51 | 系统主题（"跟随系统"）读注册表 `HKCU\...\Themes\Personalize\AppsUseLightTheme`：0 为深色，缺失按浅色 | 用户选定；官方支持路径，`net11.0-windows` 下无需额外包（实测构建通过） | `ISystemTheme` 接口在 Application，`SystemThemeProbe` 在 Infrastructure；App 层不得直接碰注册表 | 用户决定 2026-12-06 |
+| D-52 | **平台基线：仅支持 Windows 11 24H2（10.0.26100）及以上**。四个项目 TFM 统一为 `net11.0-windows10.0.26100.0`；TFM 版本号只在 `Directory.Build.props` 的 `WindowsPlatformVersion` 定义一次；运行时由 `PlatformRequirements` 守卫，低于 24H2 弹一行错误后退出（code 1） | 用户指示：统一限制运行平台。集中定义避免四处漂移；Domain/Application 也绑定 Windows TFM，换取全项目 API 面一致（代价：失去跨平台复用，本项目不需要） | 安装包需设 Inno `MinVersion=10.0.26100`（Phase 9）；低于该版本的机器不做支持与验证 | 用户指示 2026-12-06 |
 | D-02 | 单解决方案内 **4 个项目**：App / Domain / Application / Infrastructure，**不再过度拆分** | 边界够用即可，避免项目爆炸 | 新增项目需明确理由并记入本文 | F§28、F§58 |
 | D-03 | 依赖注入与宿主用 `Microsoft.Extensions.Hosting`，MVVM 用 `CommunityToolkit.Mvvm` | 生态标准、与 DI/Logging/Config 一致 | — | F§76 |
 | D-04 | 持久化用 **SQLite**；表最少 6 张：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | 单机轻量、无需服务端 | 语言偏好并入 `settings`，第一版不单独建表 | U§38 |
