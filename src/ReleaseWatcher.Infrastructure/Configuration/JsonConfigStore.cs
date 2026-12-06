@@ -13,6 +13,9 @@ public sealed class JsonConfigStore(IAppPaths paths, ILogger<JsonConfigStore> lo
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         WriteIndented = true,
+        // 与 docs/context/source/development-plan-ui.md 第三十九节的 camelCase 一致，并容忍手写大小写差异
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
     };
 
     public AppConfig Load()

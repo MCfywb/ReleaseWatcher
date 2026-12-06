@@ -139,7 +139,7 @@ ReleaseWatcher.exe --(运行时读取)--> /Languages/*.toml
 | 部署方式 | Self-contained | 第六十七、七十六节 |
 | 安装包 | Inno Setup | 第六十七节 |
 | 便携包 | ZIP | 第六十八节 |
-| 配置文件 | `config.json`（分节：appearance / language / monitoring / download / aria2 / network） | UI 文档第三十九节 |
+| 配置文件 | `config.json`（**camelCase 键**，与规格第三十九节一致；读取时忽略大小写） | UI 文档第三十九节 |
 | 数据库 | SQLite，表：`repositories` `releases` `release_assets` `asset_rules` `download_tasks` `settings` | UI 文档第三十八节 |
 | 密钥 | GitHub Token **不入** `config.json`，走 Windows 安全存储 | 第六、三十九节 |
 
