@@ -28,7 +28,8 @@
 |---|---|---|
 | 仓库 | 已初始化，分支 `main`，远程 `github.com/MCfywb/ReleaseWatcher` | `git log --oneline` |
 | 代码 | Phase 0 骨架 + Phase 1 四页界面（静态假数据） | `MAP.md` 第一节 |
-| 构建 | **已执行，通过**：`clean` 0 警告 0 错误；全量 `build` 0 警告 0 错误（11.5 秒，四项目 TFM 如下行） | `dotnet clean` + `dotnet build ReleaseWatcher.slnx -c Debug`（2026-12-06 验收前执行） |
+| 构建 | **已执行，通过**：clean（Debug/Release）0 警告 0 错误；Release 全量 build 0 警告 0 错误（9 秒） | `dotnet clean` + `dotnet build -c Release`（2026-12-06） |
+| 可运行产物 | `src/ReleaseWatcher.App/bin/Release/net11.0-windows/ReleaseWatcher.App.exe`（74240 字节），已直接启动验证：窗口出现、日志正常、进程已关闭 | `RUNBOOK.md` R-01 产物表 |
 | 运行验证 | **启动冒烟通过**：窗口出现、主题按系统应用、路径正确、进程已关闭 | `RUNBOOK.md` R-05 |
 | 视觉验收 | **未执行**（未做两档窗口、深浅色逐控件、Tab 顺序、三态检查） | 计划第 6 节 |
 | 测试 | **未执行**。无测试项目 | — |
